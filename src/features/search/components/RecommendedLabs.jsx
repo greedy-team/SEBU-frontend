@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import LabDetailModal from "../../../components/common/LabDetailModal";
-import { useLabBookmark } from "../../../hooks/useLabBookmark";
+import { BookmarkedLabDetailModal } from "../../../components/common/LabDetailModal";
 import {
   TICKER_INTERVAL_MS,
   TICKER_FADE_MS,
@@ -34,21 +33,6 @@ function ChevronDown({ flipped = false }) {
     >
       <path d="m6 9 6 6 6-6" />
     </svg>
-  );
-}
-
-// 훅은 조건부로 부를 수 없어서, 모달이 열릴 때만 렌더링되는 작은 컴포넌트로 감쌉니다.
-function RecommendedLabModal({ lab, onClose }) {
-  const { bookmarked, bookmarkCount, toggleBookmark } = useLabBookmark(lab);
-
-  return (
-    <LabDetailModal
-      lab={lab}
-      bookmarked={bookmarked}
-      bookmarkCount={bookmarkCount}
-      onToggleBookmark={toggleBookmark}
-      onClose={onClose}
-    />
   );
 }
 
@@ -227,7 +211,7 @@ function RecommendedLabs({
       </div>
 
       {selectedLab && (
-        <RecommendedLabModal
+        <BookmarkedLabDetailModal
           lab={selectedLab}
           onClose={() => setSelectedLabId(null)}
         />

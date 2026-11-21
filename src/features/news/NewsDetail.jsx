@@ -1,4 +1,7 @@
+import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useLaboratoriesQuery } from "../../api/queries/laboratories";
+import { BookmarkedLabDetailModal } from "../../components/common/LabDetailModal";
 import Header from "../../components/layout/Header";
 import NewsState from "./NewsState";
 import { useNewsDetail, useNewsList } from "./newsApi";
@@ -24,7 +27,51 @@ function OtherArticles({ id }) {
   );
 }
 
+function RelatedLaboratoryDetails({ selectedLab, onClose }) {
+  const query = useLaboratoriesQuery();
+  const lab = query.data?.find((item) => String(item.id) === String(selectedLab.id));
+
+  if (lab) return <BookmarkedLabDetailModal lab={lab} onClose={onClose} />;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={selectedLab.name}
+        className="w-full max-w-md rounded-2xl bg-white p-6"
+        onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") onClose();
+        }}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="text-lg font-bold">{selectedLab.name}</h2>
+          <button autoFocus type="button" onClick={onClose} aria-label="닫기" className="text-gray-600">✕</button>
+        </div>
+        {query.isPending ? (
+          <p role="status" className="mt-4 text-sm text-gray-600">연구실 정보를 불러오는 중이에요.</p>
+        ) : query.isError ? (
+          <div role="alert" className="mt-4 text-sm text-gray-600">
+            <p>연구실 정보를 불러오지 못했어요.</p>
+            <button type="button" onClick={() => query.refetch()} className="mt-3 font-bold text-brand-600">다시 시도</button>
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-gray-600">현재 연구실 목록에서 이 연구실을 찾을 수 없어요.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RelatedLaboratories({ labs }) {
+  const [selectedLab, setSelectedLab] = useState(null);
+  const opener = useRef(null);
+  const closeLab = () => {
+    setSelectedLab(null);
+    opener.current?.focus();
+  };
+
   return (
     <section aria-labelledby="related-labs" className={`mt-6 ${panel}`}>
       <div className="flex items-end justify-between border-b border-gray-900 pb-4">
@@ -37,16 +84,25 @@ function RelatedLaboratories({ labs }) {
       {labs.length ? (
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {labs.map((lab) => (
-            <Link key={lab.id} to={`/community/labs/${lab.id}`}
-              className="rounded-2xl border border-gray-100 bg-gray-50 p-5 text-left hover:border-brand-500">
-              <p className="text-xs font-bold text-brand-600">{lab.department?.name} <span aria-hidden="true">→</span></p>
-              <h3 className="mt-3 text-base font-extrabold">{lab.name}</h3>
-              {lab.professor && <p className="mt-1 text-sm text-gray-600">{lab.professor.name} 교수</p>}
-              <p className="mt-3 text-xs text-gray-600">{lab.researchFields.map((field) => `#${field}`).join("  ")}</p>
-            </Link>
+            <button
+              key={lab.id}
+              type="button"
+              aria-haspopup="dialog"
+              onClick={(event) => {
+                opener.current = event.currentTarget;
+                setSelectedLab(lab);
+              }}
+              className="rounded-2xl border border-gray-100 bg-gray-50 p-5 text-left hover:border-brand-500 focus-visible:outline-2 focus-visible:outline-brand-500"
+            >
+              <span className="block text-xs font-bold text-brand-600">{lab.department?.name} <span aria-hidden="true">→</span></span>
+              <span className="mt-3 block text-base font-extrabold">{lab.name}</span>
+              {lab.professor && <span className="mt-1 block text-sm text-gray-600">{lab.professor.name} 교수</span>}
+              <span className="mt-3 block text-xs text-gray-600">{lab.researchFields.map((field) => `#${field}`).join("  ")}</span>
+            </button>
           ))}
         </div>
       ) : <p className="pt-5 text-sm text-gray-600">이 기사와 연결된 연구실이 아직 없어요.</p>}
+      {selectedLab && <RelatedLaboratoryDetails selectedLab={selectedLab} onClose={closeLab} />}
     </section>
   );
 }
@@ -104,7 +160,7 @@ export default function NewsDetail() {
           </div>
           {/^[1-9][0-9]*$/.test(articleId) && <OtherArticles id={articleId} />}
         </div>
-        {article && <RelatedLaboratories labs={article.recommendedLaboratories} />}
+        {article && <RelatedLaboratories key={article.id} labs={article.recommendedLaboratories} />}
       </main>
     </div>
   );

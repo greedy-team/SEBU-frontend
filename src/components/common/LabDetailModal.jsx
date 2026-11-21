@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import BookmarkIcon from "./BookmarkIcon";
+import { useLabBookmark } from "../../hooks/useLabBookmark";
 
 // 공용 봉투 아이콘. 색은 버튼 글자색(currentColor)을 따라가서 Gmail은 파랑, 네이버는 초록으로 보입니다.
 function MailIcon() {
@@ -54,13 +55,20 @@ function LabDetailModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={lab.name}
         className="bg-white rounded-2xl w-full max-w-md mx-4 flex flex-col max-h-[90vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
+        }}
       >
         <div className="flex-1 overflow-y-auto">
           {/* 1. 헤더 - 닫기 */}
           <div className="flex items-center justify-end px-6 pt-6 pb-4">
             <button
+              autoFocus
               onClick={onClose}
               aria-label="닫기"
               className="text-gray-400 hover:text-gray-600 text-lg"
@@ -201,6 +209,20 @@ function LabDetailModal({
         </div>
       </div>
     </div>
+  );
+}
+
+export function BookmarkedLabDetailModal({ lab, onClose }) {
+  const { bookmarked, bookmarkCount, toggleBookmark } = useLabBookmark(lab);
+
+  return (
+    <LabDetailModal
+      lab={lab}
+      bookmarked={bookmarked}
+      bookmarkCount={bookmarkCount}
+      onToggleBookmark={toggleBookmark}
+      onClose={onClose}
+    />
   );
 }
 
