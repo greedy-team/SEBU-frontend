@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import SearchBar from "../search/components/SearchBar";
-import NewsImage, { ImageLicense } from "./NewsImage";
+import NewsImage from "./NewsImage";
 import NewsState from "./NewsState";
 import { useNewsList } from "./newsApi";
 
@@ -84,7 +84,6 @@ export default function NewsList() {
                   )}
                 </div>
               </Link>
-              {article.image?.licenseUrl && <div className="mt-2"><ImageLicense image={article.image} /></div>}
             </article>
           ))}
         </NewsState>

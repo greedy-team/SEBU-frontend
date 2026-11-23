@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useNewsList } from "./newsApi";
-import NewsImage, { ImageLicense } from "./NewsImage";
+import NewsImage from "./NewsImage";
 import NewsState from "./NewsState";
 
 export default function NewsHome() {
@@ -23,12 +23,11 @@ export default function NewsHome() {
               <article key={article.id} className="rounded-3xl border border-gray-200 p-2 transition hover:border-brand-500">
                 <Link to={`/news/${article.id}`} className="block rounded-2xl focus-visible:outline-brand-500">
                   <NewsImage article={article} className="aspect-[2/1] rounded-2xl" />
-                  <div className="px-3 pt-4">
+                  <div className="px-3 pt-4 pb-3">
                     <p className="text-xs font-semibold text-gray-600">{article.sourceName}</p>
                     <h3 className="mt-1 break-keep text-lg font-extrabold text-gray-900">{article.title}</h3>
                   </div>
                 </Link>
-                <div className="px-3 pb-3"><ImageLicense image={article.image} /></div>
               </article>
             ))}
           </div>

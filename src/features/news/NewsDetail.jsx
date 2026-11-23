@@ -193,7 +193,6 @@ export default function NewsDetail() {
                         <p>{article.originalTitle}</p>
                         {article.licenseUrl && <a href={article.licenseUrl} target="_blank" rel="noreferrer" className="font-bold text-brand-600">CC BY 4.0</a>}
                         <p>SEBU가 AI를 이용해 원문을 한국어로 요약했습니다.</p>
-                        {article.image && <p>이미지 {article.image.credit} · <a className="text-brand-600" href={article.image.licenseUrl} target="_blank" rel="noreferrer">라이선스</a></p>}
                       </>
                     )}
                   </div>
