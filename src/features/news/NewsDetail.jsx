@@ -64,7 +64,41 @@ function RelatedLaboratoryDetails({ selectedLab, onClose }) {
   );
 }
 
-function RelatedLaboratories({ labs }) {
+function RecommendationEvidence({ matches, researchFields, originalUrl }) {
+  if (!matches.length) {
+    return (
+      <p className="px-4 pb-4 text-sm leading-relaxed text-gray-600 [overflow-wrap:anywhere] sm:px-5">
+        {researchFields.map((field) => `#${field}`).join("  ")}
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-4 border-t border-gray-200 px-4 py-4 sm:px-5">
+      <p className="text-sm font-bold text-gray-900">추천 이유</p>
+      {matches.map((match) => (
+        <div key={match.fieldId} className="space-y-2 break-keep [overflow-wrap:anywhere]">
+          <p className="text-sm font-bold leading-snug text-brand-700">{match.fieldName}</p>
+          <p className="text-sm leading-relaxed text-gray-700">{match.reason}</p>
+          {match.excerpt ? (
+            <figure className="rounded-xl border border-gray-200 bg-white p-3">
+              <figcaption className="text-xs font-bold text-gray-600">
+                원문 근거 · 수집 본문 {match.paragraphNumber}번째 문단 발췌
+              </figcaption>
+              <blockquote cite={originalUrl} className="mt-2 text-sm leading-relaxed text-gray-700 [overflow-wrap:anywhere]">
+                {match.excerpt}
+              </blockquote>
+            </figure>
+          ) : (
+            <p className="text-sm text-gray-600">저장된 원문 근거가 없어요.</p>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RelatedLaboratories({ labs, evidenceByLab, originalUrl }) {
   const [selectedLab, setSelectedLab] = useState(null);
   const opener = useRef(null);
   const closeLab = () => {
@@ -82,23 +116,32 @@ function RelatedLaboratories({ labs }) {
         <span className="text-sm text-gray-600">{labs.length}개 추천</span>
       </div>
       {labs.length ? (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {labs.map((lab) => (
-            <button
-              key={lab.id}
-              type="button"
-              aria-haspopup="dialog"
-              onClick={(event) => {
-                opener.current = event.currentTarget;
-                setSelectedLab(lab);
-              }}
-              className="rounded-2xl border border-gray-100 bg-gray-50 p-5 text-left hover:border-brand-500 focus-visible:outline-2 focus-visible:outline-brand-500"
-            >
-              <span className="block text-xs font-bold text-brand-600">{lab.department?.name} <span aria-hidden="true">→</span></span>
-              <span className="mt-3 block text-base font-extrabold">{lab.name}</span>
-              {lab.professor && <span className="mt-1 block text-sm text-gray-600">{lab.professor.name} 교수</span>}
-              <span className="mt-3 block text-xs text-gray-600">{lab.researchFields.map((field) => `#${field}`).join("  ")}</span>
-            </button>
+            <article key={lab.id} className="min-w-0 rounded-2xl border border-gray-200 bg-gray-50">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={(event) => {
+                  opener.current = event.currentTarget;
+                  setSelectedLab(lab);
+                }}
+                className="block w-full rounded-2xl p-4 text-left hover:bg-white focus-visible:outline-2 focus-visible:outline-brand-500 sm:p-5"
+              >
+                <span className="block break-keep text-sm font-bold text-brand-600 [overflow-wrap:anywhere]">
+                  {lab.department?.name} <span aria-hidden="true">→</span>
+                </span>
+                <span className="mt-2 block break-keep text-base font-extrabold leading-snug [overflow-wrap:anywhere]">{lab.name}</span>
+                {lab.professor && (
+                  <span className="mt-1 block break-keep text-sm text-gray-600 [overflow-wrap:anywhere]">{lab.professor.name} 교수</span>
+                )}
+              </button>
+              <RecommendationEvidence
+                matches={evidenceByLab?.[lab.id] ?? []}
+                researchFields={lab.researchFields}
+                originalUrl={originalUrl}
+              />
+            </article>
           ))}
         </div>
       ) : <p className="pt-5 text-sm text-gray-600">이 기사와 연결된 연구실이 아직 없어요.</p>}
@@ -117,8 +160,8 @@ export default function NewsDetail() {
       <Header />
       <main className="mx-auto max-w-6xl px-4 py-8 md:px-6">
         <Link to="/news" className="mb-5 inline-block text-sm font-bold text-brand-600">← 뉴스레터 목록으로</Link>
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
-          <div>
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+          <div className="min-w-0">
             <NewsState query={query}>
               {article && (
                 <article className={panel}>
@@ -126,10 +169,10 @@ export default function NewsDetail() {
                     <p className="text-xs font-extrabold tracking-wider text-brand-600">{article.sourceName} / {article.publishedDate}</p>
                     {!preview && <a href={article.originalUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-brand-200 px-3 py-2 text-sm font-bold text-brand-600">원본 뉴스 보러 가기 ↗</a>}
                   </div>
-                  <h1 className="my-5 break-keep text-3xl font-black tracking-tight md:text-4xl">{article.title}</h1>
+                  <h1 className="my-5 break-keep text-2xl font-black leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-3xl md:text-4xl">{article.title}</h1>
                   <div className="flex flex-wrap items-center gap-2 border-y border-gray-100 py-4">
                     <span className="mr-2 text-sm font-bold">키워드</span>
-                    {article.keywords.map((word) => <span key={word} className="rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-700">#{word}</span>)}
+                    {article.keywords.map((word) => <span key={word} className="max-w-full rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-700 [overflow-wrap:anywhere]">#{word}</span>)}
                   </div>
                   <ul aria-label="세 문장 요약" className="divide-y divide-gray-100 py-2">
                     {article.summary.map((sentence, index) => (
@@ -160,7 +203,14 @@ export default function NewsDetail() {
           </div>
           {/^[1-9][0-9]*$/.test(articleId) && <OtherArticles id={articleId} />}
         </div>
-        {article && <RelatedLaboratories key={article.id} labs={article.recommendedLaboratories} />}
+        {article && (
+          <RelatedLaboratories
+            key={article.id}
+            labs={article.recommendedLaboratories}
+            evidenceByLab={article.recommendationEvidence}
+            originalUrl={article.originalUrl}
+          />
+        )}
       </main>
     </div>
   );
