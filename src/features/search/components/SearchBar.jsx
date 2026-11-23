@@ -19,7 +19,7 @@ function SearchIcon() {
   );
 }
 
-function SearchBar({ value, onChange, onSearch, placeholder }) {
+function SearchBar({ value, onChange, onSearch, placeholder, label = "연구실 검색", maxLength }) {
   const isMobile = useIsMobile();
 
   // 좁은 화면에서는 안내 문구가 버튼 앞에서 잘리지 않도록 짧은 문구를 씁니다.
@@ -46,7 +46,8 @@ function SearchBar({ value, onChange, onSearch, placeholder }) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={resolvedPlaceholder}
-        aria-label="연구실 검색"
+        aria-label={label}
+        maxLength={maxLength}
         className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400 md:text-[15px]"
       />
       <button
