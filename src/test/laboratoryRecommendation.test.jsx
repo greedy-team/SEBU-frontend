@@ -45,7 +45,7 @@ function saveSelection() {
   fireEvent.click(screen.getByRole("button", { name: "선호 저장" }));
 }
 
-test("저장에 성공하면 같은 버전으로 추천을 요청하고 요약과 근거 수를 표시한다", async () => {
+test("저장에 성공하면 같은 버전으로 추천을 요청하고 연구실 정보와 분석 건수만 표시한다", async () => {
   saveLaboratoryPreference.mockResolvedValue(preference);
   generateLaboratoryRecommendation.mockResolvedValue(recommendation);
   renderPage();
@@ -53,29 +53,14 @@ test("저장에 성공하면 같은 버전으로 추천을 요청하고 요약�
 
   expect(await screen.findByRole("heading", { name: "합성 연구실" })).toBeTruthy();
   expect(screen.getByText("전체 후기 2건 중 2건 분석")).toBeTruthy();
-  expect(screen.getByText(recommendation.reviewSummary[1])).toBeTruthy();
-  expect(screen.getByRole("link", { name: /연구실과 후기 보기/ }).getAttribute("href")).toBe("/community/labs/10");
+  const card = screen.getByRole("article");
+  expect(card.textContent).toBe("합성 연구실예시 교수 · 예시 학과전체 후기 2건 중 2건 분석연구실 후기 보기");
+  expect(within(card).getByRole("link", { name: "연구실 후기 보기" })).toHaveAttribute("href", "/community/labs/10");
   expect(saveLaboratoryPreference).toHaveBeenCalledTimes(1);
   expect(generateLaboratoryRecommendation).toHaveBeenCalledWith(1);
   expect(saveLaboratoryPreference.mock.invocationCallOrder[0]).toBeLessThan(
     generateLaboratoryRecommendation.mock.invocationCallOrder[0],
   );
-});
-
-test("근거가 한 건이면 요약을 읽기 전에 표본 범위를 알 수 있다", () => {
-  renderPage({ laboratoryPreference: preference,
-    laboratoryRecommendation: { ...recommendation, analyzedReviewCount: 1 } });
-  expect(screen.getByText(/후기 한 건을 요약했어요/)).toBeVisible();
-});
-
-test("보상 평가가 엇갈리면 서버가 집계한 일치 후기 수를 표시한다", () => {
-  renderPage({ laboratoryPreference: { ...preference, compensation: "NONE", tags: ["PROJECT_OPPORTUNITY"] }, laboratoryRecommendation: {
-    ...recommendation, analyzedReviewCount: 3, totalReviewCount: 7,
-    matchedPreferences: [{ field: "compensation", value: "NONE", reviewIds: [31, 32] }],
-  } });
-  expect(screen.getByText("인건비 · 없음")).toBeVisible();
-  expect(screen.getByText("3건 중 2건")).toBeVisible();
-  expect(within(screen.getByRole("article")).getByText("프로젝트 참여 기회").closest("div")).toHaveTextContent("3건 중 0건");
 });
 
 test("추천 실패 뒤 저장된 선호로 POST만 다시 요청한다", async () => {

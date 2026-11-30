@@ -68,7 +68,7 @@ export default function LaboratoryRecommendation({ preference, recommendation })
           {phase === "generating" ? (
             <p role="status" className="mt-2 text-sm text-gray-600">후기를 분석하고 있어요</p>
           ) : result?.status === "READY" ? (
-            <RecommendationCard result={result} preference={preference} />
+            <RecommendationCard result={result} />
           ) : result?.status === "NO_MATCH" ? (
             <p className="mt-2 text-sm text-gray-600">{result.recommendationReason}</p>
           ) : !changed && (
@@ -84,61 +84,17 @@ export default function LaboratoryRecommendation({ preference, recommendation })
   );
 }
 
-function RecommendationCard({ result, preference }) {
-  const { laboratory, reviewSummary, summaryEvidence, recommendationReason, analyzedReviewCount, totalReviewCount } = result;
-  const selectedOptions = [
-    ...REVIEW_EVALUATIONS.map(({ field, label, options }) => ({
-      field, value: preference[field], label: label + " · " + options[preference[field]],
-    })),
-    ...preference.tags.map((value) => ({ field: "tags", value, label: REVIEW_TAG[value] })),
-  ];
+function RecommendationCard({ result }) {
+  const { laboratory, analyzedReviewCount, totalReviewCount } = result;
   return (
-    <article className="mt-3 space-y-4 rounded-xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
-      <div>
-        <h3 className="break-words text-lg font-bold text-gray-900">{laboratory.name}</h3>
-        <p className="mt-1 text-sm text-gray-600">{laboratory.professor.name} · {laboratory.department.name}</p>
-        <p className="mt-1 text-sm text-gray-600">전체 후기 {totalReviewCount}건 중 {analyzedReviewCount}건 분석</p>
-      </div>
-      <div>
-        <h4 className="text-sm font-semibold text-gray-900">후기 요약</h4>
-        {analyzedReviewCount === 1 && (
-          <p className="mt-1 text-sm text-gray-600">후기 한 건을 요약했어요. 참여 시기나 맡은 일에 따라 경험이 다를 수 있어요.</p>
-        )}
-        <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700">
-          {reviewSummary.map((sentence, index) => <li key={index}>{sentence}</li>)}
-        </ul>
-      </div>
-      <div>
-        <h4 className="text-sm font-semibold text-gray-900">추천 이유</h4>
-        <p className="mt-1 break-words text-sm leading-relaxed text-gray-700">{recommendationReason}</p>
-      </div>
-      {Array.isArray(result.matchedPreferences) && (
-        <div>
-          <h4 className="text-sm font-semibold text-gray-900">내 조건과 일치한 후기 수</h4>
-          <dl className="mt-1 space-y-1 text-sm text-gray-700">
-            {selectedOptions.map(({ field, value, label }) => {
-              const match = result.matchedPreferences.find((item) => item.field === field && item.value === value);
-              return (
-                <div key={field + value} className="flex justify-between gap-3">
-                  <dt>{label}</dt><dd className="shrink-0">{analyzedReviewCount}건 중 {match?.reviewIds.length ?? 0}건</dd>
-                </div>
-              );
-            })}
-          </dl>
-        </div>
-      )}
-      {summaryEvidence?.length > 0 && (
-        <details className="text-sm text-gray-600">
-          <summary className="cursor-pointer font-medium text-gray-700">요약에 사용한 후기</summary>
-          <ul className="mt-2 space-y-1">
-            {summaryEvidence.map(({ sentenceIndex, reviewIds }) => (
-              <li key={sentenceIndex}>{sentenceIndex + 1}번째 문장 · 후기 {reviewIds.map((id) => "#" + id).join(", ")}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+    <article className="mt-3 rounded-xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
+      <h3 className="break-words text-lg font-bold text-gray-900">{laboratory.name}</h3>
+      <p className="mt-1 text-sm text-gray-600">{laboratory.professor.name} · {laboratory.department.name}</p>
+      <p className="mt-1 text-sm text-gray-600">전체 후기 {totalReviewCount}건 중 {analyzedReviewCount}건 분석</p>
       <Link to={`/community/labs/${laboratory.id}`}
-        className="inline-block text-sm font-semibold text-blue-700 hover:underline">연구실과 후기 보기 →</Link>
+        className="mt-3 inline-flex rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2">
+        연구실 후기 보기
+      </Link>
     </article>
   );
 }
