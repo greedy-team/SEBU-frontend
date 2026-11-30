@@ -68,7 +68,7 @@ export default function LaboratoryRecommendation({ preference, recommendation })
           {phase === "generating" ? (
             <p role="status" className="mt-2 text-sm text-gray-600">후기를 분석하고 있어요</p>
           ) : result?.status === "READY" ? (
-            <RecommendationCard result={result} />
+            <RecommendationCard result={result} preference={preference} />
           ) : result?.status === "NO_MATCH" ? (
             <p className="mt-2 text-sm text-gray-600">{result.recommendationReason}</p>
           ) : !changed && (
@@ -84,8 +84,14 @@ export default function LaboratoryRecommendation({ preference, recommendation })
   );
 }
 
-function RecommendationCard({ result }) {
+function RecommendationCard({ result, preference }) {
   const { laboratory, reviewSummary, summaryEvidence, recommendationReason, analyzedReviewCount, totalReviewCount } = result;
+  const selectedOptions = [
+    ...REVIEW_EVALUATIONS.map(({ field, label, options }) => ({
+      field, value: preference[field], label: label + " · " + options[preference[field]],
+    })),
+    ...preference.tags.map((value) => ({ field: "tags", value, label: REVIEW_TAG[value] })),
+  ];
   return (
     <article className="mt-3 space-y-4 rounded-xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
       <div>
@@ -106,16 +112,15 @@ function RecommendationCard({ result }) {
         <h4 className="text-sm font-semibold text-gray-900">추천 이유</h4>
         <p className="mt-1 break-words text-sm leading-relaxed text-gray-700">{recommendationReason}</p>
       </div>
-      {result.matchedPreferences?.length > 0 && (
+      {Array.isArray(result.matchedPreferences) && (
         <div>
           <h4 className="text-sm font-semibold text-gray-900">내 조건과 일치한 후기 수</h4>
           <dl className="mt-1 space-y-1 text-sm text-gray-700">
-            {result.matchedPreferences.map(({ field, value, reviewIds }) => {
-              const evaluation = REVIEW_EVALUATIONS.find((item) => item.field === field);
-              const label = field === "tags" ? REVIEW_TAG[value] : evaluation?.label + " · " + evaluation?.options[value];
+            {selectedOptions.map(({ field, value, label }) => {
+              const match = result.matchedPreferences.find((item) => item.field === field && item.value === value);
               return (
                 <div key={field + value} className="flex justify-between gap-3">
-                  <dt>{label}</dt><dd className="shrink-0">{analyzedReviewCount}건 중 {reviewIds.length}건</dd>
+                  <dt>{label}</dt><dd className="shrink-0">{analyzedReviewCount}건 중 {match?.reviewIds.length ?? 0}건</dd>
                 </div>
               );
             })}
