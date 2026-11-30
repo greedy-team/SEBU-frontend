@@ -5,6 +5,7 @@ import { BookmarkedLabDetailModal } from "../../components/common/LabDetailModal
 import Header from "../../components/layout/Header";
 import NewsState from "./NewsState";
 import { useNewsDetail, useNewsList } from "./newsApi";
+import { formatSummaryBullet } from "./formatSummaryBullet";
 
 const panel = "rounded-3xl border border-gray-200 bg-white p-5 md:p-8";
 
@@ -177,7 +178,7 @@ export default function NewsDetail() {
                   <ul aria-label="세 문장 요약" className="divide-y divide-gray-100 py-2">
                     {article.summary.map((sentence, index) => (
                       <li key={index} className="flex gap-3 py-4 text-base leading-relaxed text-gray-800">
-                        <span aria-hidden="true" className="font-bold text-brand-600">–</span>{sentence}
+                        <span aria-hidden="true" className="font-bold text-brand-600">•</span>{formatSummaryBullet(sentence)}
                       </li>
                     ))}
                   </ul>
