@@ -21,7 +21,7 @@ export default function LaboratoryRecommendation({ preference, recommendation })
 
   return (
     <section className="mt-6 space-y-4 font-sans" aria-labelledby="lab-preference-heading">
-      <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
+      <div className="rounded-xl bg-white p-4 sm:p-6">
         <h2 id="lab-preference-heading">
           <button type="button" aria-expanded={expanded} aria-controls="lab-preference-form"
             onClick={() => setExpanded(!expanded)}
@@ -70,7 +70,7 @@ export default function LaboratoryRecommendation({ preference, recommendation })
 
       {preference && (
         <section aria-labelledby="lab-recommendation-heading"
-          className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
+          className="rounded-xl bg-white p-4 sm:p-6">
           <h2 id="lab-recommendation-heading" className="font-bold text-gray-900">이런 연구실을 추천해요</h2>
           {phase === "generating" ? (
             <p role="status" className="mt-2 text-sm text-gray-600">후기를 분석하고 있어요</p>
@@ -94,7 +94,7 @@ export default function LaboratoryRecommendation({ preference, recommendation })
 function RecommendationCard({ result }) {
   const { laboratory, analyzedReviewCount, totalReviewCount } = result;
   return (
-    <article className="mt-3 rounded-xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
+    <article className="mt-3 rounded-xl bg-gray-50 p-4 sm:p-5">
       <h3 className="break-words text-lg font-bold text-gray-900">{laboratory.name}</h3>
       <p className="mt-1 text-sm text-gray-600">{laboratory.professor.name} · {laboratory.department.name}</p>
       <p className="mt-1 text-sm text-gray-600">전체 후기 {totalReviewCount}건 중 {analyzedReviewCount}건 분석</p>
