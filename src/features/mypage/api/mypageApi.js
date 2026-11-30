@@ -5,6 +5,18 @@ export const getMyPage = async () => {
   return response.data.data; // throw 방식으로 변경
 };
 
+export const saveLaboratoryPreference = async (selection) => {
+  const response = await client.put("/users/me/laboratory-preference", selection);
+  return response.data.data.preference;
+};
+
+export const generateLaboratoryRecommendation = async (preferenceVersion) => {
+  const response = await client.post("/users/me/laboratory-recommendation", { preferenceVersion }, {
+    timeout: 60000,
+  });
+  return response.data.data;
+};
+
 export const updateProfile = async (profileData) => {
   try {
     const response = await client.put("/users/me/profile", {
