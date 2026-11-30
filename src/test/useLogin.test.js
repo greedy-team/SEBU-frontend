@@ -1,6 +1,8 @@
-import { describe, it, expect, vi } from "vitest";
-import { renderHook, act } from "@testing-library/react";
+// @vitest-environment jsdom
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { renderHook, act, cleanup } from "@testing-library/react";
 import { useLogin } from "../features/auth/hooks/useLogin";
+import { useAuthStore } from "../store/authStore";
 
 // useNavigate, useLocation 모킹
 vi.mock("react-router-dom", () => ({
@@ -16,11 +18,16 @@ vi.mock("../features/auth/api/authApi", () => ({
 import { sejongLogin } from "../features/auth/api/authApi";
 
 describe("useLogin 유효성 검증", () => {
+  afterEach(() => {
+    cleanup();
+    useAuthStore.setState(useAuthStore.getInitialState(), true);
+    vi.resetAllMocks();
+  });
+
   it("학번이 비어있으면 에러 표시", async () => {
-    const setAuth = vi.fn();
     const onAuthFail = vi.fn();
 
-    const { result } = renderHook(() => useLogin(setAuth));
+    const { result } = renderHook(() => useLogin());
 
     await act(async () => {
       await result.current.executeLogin("", "password123", onAuthFail);
@@ -32,10 +39,9 @@ describe("useLogin 유효성 검증", () => {
   });
 
   it("비밀번호가 비어있으면 에러 표시", async () => {
-    const setAuth = vi.fn();
     const onAuthFail = vi.fn();
 
-    const { result } = renderHook(() => useLogin(setAuth));
+    const { result } = renderHook(() => useLogin());
 
     await act(async () => {
       await result.current.executeLogin("21012345", "", onAuthFail);
@@ -47,7 +53,6 @@ describe("useLogin 유효성 검증", () => {
   });
 
   it("로그인 실패 시 에러 표시", async () => {
-    const setAuth = vi.fn();
     const onAuthFail = vi.fn();
 
     sejongLogin.mockResolvedValue({
@@ -61,7 +66,7 @@ describe("useLogin 유효성 검증", () => {
       },
     });
 
-    const { result } = renderHook(() => useLogin(setAuth));
+    const { result } = renderHook(() => useLogin());
 
     await act(async () => {
       await result.current.executeLogin("0000", "wrong", onAuthFail);
@@ -71,8 +76,8 @@ describe("useLogin 유효성 검증", () => {
     expect(onAuthFail).toHaveBeenCalledWith("auth_failed");
   });
 
-  it("로그인 성공 시 setAuth 호출", async () => {
-    const setAuth = vi.fn();
+  it("로그인에 성공하면 인증 상태와 사용자 정보를 저장한다", async () => {
+    const user = { id: 1, profileCompleted: true };
     const onAuthFail = vi.fn();
 
     sejongLogin.mockResolvedValue({
@@ -80,18 +85,18 @@ describe("useLogin 유효성 검증", () => {
       result: {
         success: true,
         data: {
-          accessToken: "fake-token",
-          user: { id: 1, profileCompleted: true },
+          loginStatus: "AUTHENTICATED",
+          user,
         },
       },
     });
 
-    const { result } = renderHook(() => useLogin(setAuth));
+    const { result } = renderHook(() => useLogin());
 
     await act(async () => {
       await result.current.executeLogin("21012345", "password", onAuthFail);
     });
 
-    expect(setAuth).toHaveBeenCalledWith("fake-token", { id: 1, profileCompleted: true });
+    expect(useAuthStore.getState()).toMatchObject({ user, status: "authenticated" });
   });
 });
