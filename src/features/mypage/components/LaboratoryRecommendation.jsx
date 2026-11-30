@@ -95,6 +95,9 @@ function RecommendationCard({ result }) {
       </div>
       <div>
         <h4 className="text-sm font-semibold text-gray-900">후기 요약</h4>
+        {analyzedReviewCount === 1 && (
+          <p className="mt-1 text-sm text-gray-600">후기 한 건을 요약했어요. 참여 시기나 맡은 일에 따라 경험이 다를 수 있어요.</p>
+        )}
         <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700">
           {reviewSummary.map((sentence, index) => <li key={index}>{sentence}</li>)}
         </ul>
