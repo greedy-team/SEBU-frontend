@@ -16,8 +16,8 @@ export default function NewsImage({ article, className = "" }) {
         onError={showIllustration ? () => setFailedUrl(url) : undefined}
       />
       {showIllustration && (
-        <span className="absolute right-2 bottom-2 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 shadow-sm">
-          AI 생성 일러스트
+        <span className="absolute right-2 bottom-2 text-xs font-semibold text-gray-600">
+          AI<span className="sr-only"> 생성 일러스트</span>
         </span>
       )}
     </div>
