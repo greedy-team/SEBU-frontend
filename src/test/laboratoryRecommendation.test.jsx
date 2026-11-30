@@ -45,16 +45,15 @@ function saveSelection() {
   fireEvent.click(screen.getByRole("button", { name: "선호 저장" }));
 }
 
-test("저장에 성공하면 같은 버전으로 추천을 요청하고 연구실 정보와 분석 건수만 표시한다", async () => {
+test("저장에 성공하면 같은 버전으로 추천을 요청하고 연구실 이름과 후기 링크만 표시한다", async () => {
   saveLaboratoryPreference.mockResolvedValue(preference);
   generateLaboratoryRecommendation.mockResolvedValue(recommendation);
   renderPage();
   saveSelection();
 
   expect(await screen.findByRole("heading", { name: "합성 연구실" })).toBeTruthy();
-  expect(screen.getByText("전체 후기 2건 중 2건 분석")).toBeTruthy();
   const card = screen.getByRole("article");
-  expect(card.textContent).toBe("합성 연구실예시 교수 · 예시 학과전체 후기 2건 중 2건 분석연구실 후기 보기");
+  expect(card.textContent).toBe("합성 연구실연구실 후기 보기");
   expect(within(card).getByRole("link", { name: "연구실 후기 보기" })).toHaveAttribute("href", "/community/labs/10");
   expect(saveLaboratoryPreference).toHaveBeenCalledTimes(1);
   expect(generateLaboratoryRecommendation).toHaveBeenCalledWith(1);

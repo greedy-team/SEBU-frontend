@@ -92,12 +92,10 @@ export default function LaboratoryRecommendation({ preference, recommendation })
 }
 
 function RecommendationCard({ result }) {
-  const { laboratory, analyzedReviewCount, totalReviewCount } = result;
+  const { laboratory } = result;
   return (
     <article className="mt-3 rounded-xl bg-gray-50 p-4 sm:p-5">
       <h3 className="break-words text-lg font-bold text-gray-900">{laboratory.name}</h3>
-      <p className="mt-1 text-sm text-gray-600">{laboratory.professor.name} · {laboratory.department.name}</p>
-      <p className="mt-1 text-sm text-gray-600">전체 후기 {totalReviewCount}건 중 {analyzedReviewCount}건 분석</p>
       <Link to={`/community/labs/${laboratory.id}`}
         className="mt-3 inline-flex rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600 active:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
         연구실 후기 보기
