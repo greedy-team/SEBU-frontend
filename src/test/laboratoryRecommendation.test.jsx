@@ -92,8 +92,35 @@ test("선호를 바꾸면 기존 카드를 숨기고 다시 저장하도록 안�
   renderPage({ laboratoryPreference: preference, laboratoryRecommendation: recommendation });
   expect(screen.getByRole("heading", { name: "합성 연구실" })).toBeTruthy();
 
+  fireEvent.click(screen.getByRole("button", { name: /내 연구실 선호 펼치기/ }));
   fireEvent.click(screen.getByLabelText("경쟁적"));
   await waitFor(() => expect(screen.queryByRole("heading", { name: "합성 연구실" })).toBeNull());
   expect(screen.getByText(/바뀐 선택을 저장하면/)).toBeTruthy();
   expect(generateLaboratoryRecommendation).not.toHaveBeenCalled();
+});
+
+test("선호를 접었다 펼쳐도 작성 중인 선택이 남는다", () => {
+  renderPage();
+  fireEvent.click(screen.getByLabelText("소액"));
+  fireEvent.click(screen.getByRole("button", { name: /내 연구실 선호 접기/ }));
+  expect(screen.queryByRole("radio", { name: "소액" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /내 연구실 선호 펼치기/ }));
+  expect(screen.getByRole("radio", { name: "소액" })).toBeChecked();
+});
+
+test("저장하면 추천을 기다리는 동안에도 선호가 접힌다", async () => {
+  saveLaboratoryPreference.mockResolvedValue(preference);
+  generateLaboratoryRecommendation.mockReturnValue(new Promise(() => {}));
+  renderPage();
+  saveSelection();
+  expect(await screen.findByRole("status")).toHaveTextContent("후기를 분석하고 있어요");
+  expect(screen.getByRole("button", { name: /내 연구실 선호 펼치기/ })).toHaveAttribute("aria-expanded", "false");
+});
+
+test("저장이 실패하면 선택한 값을 펼친 채 유지한다", async () => {
+  saveLaboratoryPreference.mockRejectedValue(new Error("offline"));
+  renderPage();
+  saveSelection();
+  expect(await screen.findByRole("alert")).toHaveTextContent("선호를 저장하지 못했어요");
+  expect(screen.getByRole("radio", { name: "소액" })).toBeChecked();
 });

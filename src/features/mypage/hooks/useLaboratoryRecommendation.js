@@ -20,6 +20,7 @@ export function preferenceSelection(preference) {
 export function useLaboratoryRecommendation(preference, recommendation) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState(null);
+  const [expandedOverride, setExpanded] = useState(null);
   const [phase, setPhase] = useState("idle");
   const [error, setError] = useState("");
   const [retryUntil, setRetryUntil] = useState(0);
@@ -59,6 +60,7 @@ export function useLaboratoryRecommendation(preference, recommendation) {
             ? page.laboratoryRecommendation : null,
         }));
         setDraft(null);
+        setExpanded(false);
         generating = true;
         setPhase("generating");
       }
@@ -103,6 +105,8 @@ export function useLaboratoryRecommendation(preference, recommendation) {
 
   return {
     selection,
+    expanded: expandedOverride ?? !preference,
+    setExpanded,
     changed,
     phase,
     error,
