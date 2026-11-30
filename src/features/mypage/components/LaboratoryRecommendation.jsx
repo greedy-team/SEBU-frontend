@@ -106,6 +106,22 @@ function RecommendationCard({ result }) {
         <h4 className="text-sm font-semibold text-gray-900">추천 이유</h4>
         <p className="mt-1 break-words text-sm leading-relaxed text-gray-700">{recommendationReason}</p>
       </div>
+      {result.matchedPreferences?.length > 0 && (
+        <div>
+          <h4 className="text-sm font-semibold text-gray-900">내 조건과 일치한 후기 수</h4>
+          <dl className="mt-1 space-y-1 text-sm text-gray-700">
+            {result.matchedPreferences.map(({ field, value, reviewIds }) => {
+              const evaluation = REVIEW_EVALUATIONS.find((item) => item.field === field);
+              const label = field === "tags" ? REVIEW_TAG[value] : evaluation?.label + " · " + evaluation?.options[value];
+              return (
+                <div key={field + value} className="flex justify-between gap-3">
+                  <dt>{label}</dt><dd className="shrink-0">{analyzedReviewCount}건 중 {reviewIds.length}건</dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+      )}
       {summaryEvidence?.length > 0 && (
         <details className="text-sm text-gray-600">
           <summary className="cursor-pointer font-medium text-gray-700">요약에 사용한 후기</summary>

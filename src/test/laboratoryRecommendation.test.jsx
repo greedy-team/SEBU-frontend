@@ -68,6 +68,15 @@ test("근거가 한 건이면 요약을 읽기 전에 표본 범위를 알 수 �
   expect(screen.getByText(/후기 한 건을 요약했어요/)).toBeVisible();
 });
 
+test("보상 평가가 엇갈리면 서버가 집계한 일치 후기 수를 표시한다", () => {
+  renderPage({ laboratoryPreference: preference, laboratoryRecommendation: {
+    ...recommendation, analyzedReviewCount: 3, totalReviewCount: 7,
+    matchedPreferences: [{ field: "compensation", value: "NONE", reviewIds: [31, 32] }],
+  } });
+  expect(screen.getByText("인건비 · 없음")).toBeVisible();
+  expect(screen.getByText("3건 중 2건")).toBeVisible();
+});
+
 test("추천 실패 뒤 저장된 선호로 POST만 다시 요청한다", async () => {
   saveLaboratoryPreference.mockResolvedValue(preference);
   generateLaboratoryRecommendation.mockRejectedValueOnce({ response: { status: 503 } });
