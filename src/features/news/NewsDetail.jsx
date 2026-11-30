@@ -65,41 +65,24 @@ function RelatedLaboratoryDetails({ selectedLab, onClose }) {
   );
 }
 
-function RecommendationEvidence({ matches, researchFields, originalUrl }) {
-  if (!matches.length) {
-    return (
-      <p className="px-4 pb-4 text-sm leading-relaxed text-gray-600 [overflow-wrap:anywhere] sm:px-5">
-        {researchFields.map((field) => `#${field}`).join("  ")}
-      </p>
-    );
-  }
+function RecommendationReason({ matches, researchFields }) {
+  const primary = matches[0];
+  const field = primary?.fieldName || researchFields?.[0];
+  if (!field) return null;
+  const reason = primary?.reason?.trim();
+  const description = reason && /^[^.!?。]+이다[.]?$/.test(reason) && !/문단|원문 근거/.test(reason)
+    ? reason.replace(/\.?$/, ".")
+    : `기사에서 다룬 ‘${field}’ 분야를 연구하는 곳이다.`;
 
   return (
-    <div className="space-y-4 border-t border-gray-200 px-4 py-4 sm:px-5">
+    <div className="space-y-2 border-t border-gray-200 px-4 py-4 sm:px-5">
       <p className="text-sm font-bold text-gray-900">추천 이유</p>
-      {matches.map((match) => (
-        <div key={match.fieldId} className="space-y-2 break-keep [overflow-wrap:anywhere]">
-          <p className="text-sm font-bold leading-snug text-brand-700">{match.fieldName}</p>
-          <p className="text-sm leading-relaxed text-gray-700">{match.reason}</p>
-          {match.excerpt ? (
-            <figure className="rounded-xl border border-gray-200 bg-white p-3">
-              <figcaption className="text-xs font-bold text-gray-600">
-                원문 근거 · 수집 본문 {match.paragraphNumber}번째 문단 발췌
-              </figcaption>
-              <blockquote cite={originalUrl} className="mt-2 text-sm leading-relaxed text-gray-700 [overflow-wrap:anywhere]">
-                {match.excerpt}
-              </blockquote>
-            </figure>
-          ) : (
-            <p className="text-sm text-gray-600">저장된 원문 근거가 없어요.</p>
-          )}
-        </div>
-      ))}
+      <p className="break-keep text-sm leading-relaxed text-gray-700 [overflow-wrap:anywhere]">{description}</p>
     </div>
   );
 }
 
-function RelatedLaboratories({ labs, evidenceByLab, originalUrl }) {
+function RelatedLaboratories({ labs, evidenceByLab }) {
   const [selectedLab, setSelectedLab] = useState(null);
   const opener = useRef(null);
   const closeLab = () => {
@@ -137,10 +120,9 @@ function RelatedLaboratories({ labs, evidenceByLab, originalUrl }) {
                   <span className="mt-1 block break-keep text-sm text-gray-600 [overflow-wrap:anywhere]">{lab.professor.name} 교수</span>
                 )}
               </button>
-              <RecommendationEvidence
+              <RecommendationReason
                 matches={evidenceByLab?.[lab.id] ?? []}
                 researchFields={lab.researchFields}
-                originalUrl={originalUrl}
               />
             </article>
           ))}
@@ -208,7 +190,6 @@ export default function NewsDetail() {
             key={article.id}
             labs={article.recommendedLaboratories}
             evidenceByLab={article.recommendationEvidence}
-            originalUrl={article.originalUrl}
           />
         )}
       </main>
