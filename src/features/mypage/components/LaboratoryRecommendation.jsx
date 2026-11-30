@@ -92,7 +92,7 @@ function RecommendationCard({ result }) {
       <p className="mt-1 text-sm text-gray-600">{laboratory.professor.name} · {laboratory.department.name}</p>
       <p className="mt-1 text-sm text-gray-600">전체 후기 {totalReviewCount}건 중 {analyzedReviewCount}건 분석</p>
       <Link to={`/community/labs/${laboratory.id}`}
-        className="mt-3 inline-flex rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2">
+        className="mt-3 inline-flex rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600 active:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
         연구실 후기 보기
       </Link>
     </article>
