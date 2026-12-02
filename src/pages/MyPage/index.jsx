@@ -15,7 +15,7 @@ import { addLabBookmark } from "../../api/bookmarkApi";
 import { queryClient } from "../../api/queryClient";
 import { updateLabBookmarkCache } from "../../api/queries/laboratories";
 
-function MyPage() {
+function SessionMyPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const updateUser = useAuthStore((state) => state.updateUser);
@@ -286,4 +286,7 @@ function MyPage() {
   );
 }
 
-export default MyPage;
+export default function MyPage() {
+  const session = useAuthStore((state) => state.session);
+  return <SessionMyPage key={session} />;
+}

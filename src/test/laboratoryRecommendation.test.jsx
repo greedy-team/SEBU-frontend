@@ -2,6 +2,9 @@
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { useAuthStore } from "../store/authStore";
+import { myPageKey } from "../features/mypage/hooks/myPageKey";
+import { act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import LaboratoryRecommendation from "../features/mypage/components/LaboratoryRecommendation";
@@ -25,18 +28,36 @@ const recommendation = {
   totalReviewCount: 2, analyzedReviewCount: 2,
 };
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => { vi.resetAllMocks(); useAuthStore.getState().setAuth({ id: 1 }); });
 afterEach(cleanup);
 
 function renderPage(initialData = { laboratoryPreference: null, laboratoryRecommendation: null }) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   function Page() {
-    const { data } = useQuery({ queryKey: ["mypage"], queryFn: getMyPage, initialData });
-    return <LaboratoryRecommendation preference={data.laboratoryPreference}
+    const session = useAuthStore((state) => state.session);
+    const userId = useAuthStore((state) => state.user?.id);
+    const { data } = useQuery({ queryKey: myPageKey(session, userId), queryFn: getMyPage, initialData: userId === 2 ? { laboratoryPreference: preference, laboratoryRecommendation: null } : initialData });
+    return <LaboratoryRecommendation key={session} preference={data.laboratoryPreference}
       recommendation={data.laboratoryRecommendation} />;
   }
   render(<QueryClientProvider client={client}><MemoryRouter><Page /></MemoryRouter></QueryClientProvider>);
 }
+
+test.each(["save", "generate", "conflict"])("계정 전환 후 이전 %s 결과를 무시한다", async (stage) => {
+  let finish;
+  const pending = new Promise((resolve, reject) => { finish = stage === "conflict" ? reject : resolve; });
+  saveLaboratoryPreference.mockReturnValue(stage === "save" ? pending : Promise.resolve(preference));
+  generateLaboratoryRecommendation.mockReturnValue(pending);
+  renderPage();
+  saveSelection();
+  await waitFor(() => expect(stage === "save" ? saveLaboratoryPreference : generateLaboratoryRecommendation).toHaveBeenCalled());
+  act(() => useAuthStore.getState().setAuth({ id: 2 }));
+  await act(async () => finish(stage === "save" ? preference : stage === "conflict" ? { response: { status: 409 } } : recommendation));
+  expect(screen.queryByRole("heading", { name: "합성 연구실" })).toBeNull();
+  expect(screen.getByRole("button", { name: "저장한 선호로 추천받기" })).toBeVisible();
+  expect(getMyPage).not.toHaveBeenCalled();
+  if (stage === "save") expect(generateLaboratoryRecommendation).not.toHaveBeenCalled();
+});
 
 function saveSelection() {
   fireEvent.click(within(screen.getByRole("group", { name: "선호하는 연구 강도" })).getByLabelText("보통"));
@@ -56,7 +77,7 @@ test("저장에 성공하면 같은 버전으로 추천을 요청하고 연구�
   expect(card.textContent).toBe("합성 연구실연구실 후기 보기");
   expect(within(card).getByRole("link", { name: "연구실 후기 보기" })).toHaveAttribute("href", "/community/labs/10");
   expect(saveLaboratoryPreference).toHaveBeenCalledTimes(1);
-  expect(generateLaboratoryRecommendation).toHaveBeenCalledWith(1);
+  expect(generateLaboratoryRecommendation).toHaveBeenCalledWith(1, { session: useAuthStore.getState().session });
   expect(saveLaboratoryPreference.mock.invocationCallOrder[0]).toBeLessThan(
     generateLaboratoryRecommendation.mock.invocationCallOrder[0],
   );

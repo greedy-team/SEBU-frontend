@@ -6,7 +6,8 @@ import {
   saveLaboratoryPreference,
 } from "../api/mypageApi";
 
-const pageKey = ["mypage"];
+import { useAuthStore } from "../../../store/authStore";
+import { myPageKey } from "./myPageKey";
 
 export function preferenceSelection(preference) {
   return {
@@ -18,6 +19,10 @@ export function preferenceSelection(preference) {
 }
 
 export function useLaboratoryRecommendation(preference, recommendation) {
+  const session = useAuthStore((state) => state.session);
+  const userId = useAuthStore((state) => state.user?.id);
+  const pageKey = myPageKey(session, userId);
+  const isCurrent = () => useAuthStore.getState().session === session;
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState(null);
   const [expandedOverride, setExpanded] = useState(null);
@@ -36,14 +41,15 @@ export function useLaboratoryRecommendation(preference, recommendation) {
   }, [retryUntil]);
 
   async function refreshPage() {
-    const page = await getMyPage();
+    const page = await getMyPage({ session });
+    if (!isCurrent()) return;
     queryClient.setQueryData(pageKey, page);
     setDraft(null);
     return page;
   }
 
   async function run(saveFirst) {
-    if (running.current || retryUntil) return;
+    if (!isCurrent() || running.current || retryUntil) return;
     running.current = true;
     setError("");
     let active = preference;
@@ -51,8 +57,10 @@ export function useLaboratoryRecommendation(preference, recommendation) {
     setPhase(saveFirst ? "saving" : "generating");
     try {
       await queryClient.cancelQueries({ queryKey: pageKey });
+      if (!isCurrent()) return;
       if (saveFirst) {
-        active = await saveLaboratoryPreference(selection);
+        active = await saveLaboratoryPreference(selection, { session });
+        if (!isCurrent()) return;
         queryClient.setQueryData(pageKey, (page) => page && ({
           ...page,
           laboratoryPreference: active,
@@ -65,12 +73,14 @@ export function useLaboratoryRecommendation(preference, recommendation) {
         setPhase("generating");
       }
       if (!active) return;
-      const result = await generateLaboratoryRecommendation(active.version);
+      const result = await generateLaboratoryRecommendation(active.version, { session });
+      if (!isCurrent()) return;
       queryClient.setQueryData(pageKey, (page) => (
         page?.laboratoryPreference?.version === result.preferenceVersion
           ? { ...page, laboratoryRecommendation: result } : page
       ));
     } catch (requestError) {
+      if (!isCurrent()) return;
       const status = requestError.response?.status;
       const apiError = requestError.response?.data?.error;
       if (status === 409 && generating) {
@@ -79,6 +89,7 @@ export function useLaboratoryRecommendation(preference, recommendation) {
         } catch {
           await queryClient.invalidateQueries({ queryKey: pageKey });
         }
+        if (!isCurrent()) return;
         setError(apiError?.message ?? "저장된 선호나 후기가 바뀌었어요. 다시 시도해주세요.");
       } else if (status === 429) {
         const seconds = Number(requestError.response?.headers?.["retry-after"]) || 60;
@@ -93,13 +104,14 @@ export function useLaboratoryRecommendation(preference, recommendation) {
             // The last successfully saved preference remains available for retry.
           }
         }
+        if (!isCurrent()) return;
         setError("선호는 저장됐어요. 추천을 다시 시도해주세요.");
       } else {
         setError(apiError?.fieldErrors?.[0]?.message ?? apiError?.message ?? "선호를 저장하지 못했어요.");
       }
     } finally {
       running.current = false;
-      setPhase("idle");
+      if (isCurrent()) setPhase("idle");
     }
   }
 

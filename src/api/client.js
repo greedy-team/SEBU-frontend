@@ -26,6 +26,9 @@ const processQueue = (error) => {
 
 // 요청 인터셉터 - Rate Limit 체크
 client.interceptors.request.use((config) => {
+  if (config.session !== undefined && config.session !== useAuthStore.getState().session) {
+    throw new axios.CanceledError("Authentication session changed");
+  }
   if (rateLimitedUntil && Date.now() < rateLimitedUntil) {
     const retryAfter = Math.ceil((rateLimitedUntil - Date.now()) / 1000);
     const error = new Error(
@@ -42,6 +45,10 @@ client.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+
+    if (originalRequest?.session !== undefined && originalRequest.session !== useAuthStore.getState().session) {
+      return Promise.reject(new axios.CanceledError("Authentication session changed"));
+    }
 
     // 429 처리
     if (error.response?.status === 429) {

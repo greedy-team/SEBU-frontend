@@ -1,29 +1,30 @@
 import client from "../../../api/client";
 
-export const getMyPage = async () => {
-  const response = await client.get("/users/me/mypage");
+export const getMyPage = async (config) => {
+  const response = await client.get("/users/me/mypage", config);
   return response.data.data; // throw 방식으로 변경
 };
 
-export const saveLaboratoryPreference = async (selection) => {
-  const response = await client.put("/users/me/laboratory-preference", selection);
+export const saveLaboratoryPreference = async (selection, config) => {
+  const response = await client.put("/users/me/laboratory-preference", selection, config);
   return response.data.data.preference;
 };
 
-export const generateLaboratoryRecommendation = async (preferenceVersion) => {
+export const generateLaboratoryRecommendation = async (preferenceVersion, config) => {
   const response = await client.post("/users/me/laboratory-recommendation", { preferenceVersion }, {
+    ...config,
     timeout: 60000,
   });
   return response.data.data;
 };
 
-export const updateProfile = async (profileData) => {
+export const updateProfile = async (profileData, config) => {
   try {
     const response = await client.put("/users/me/profile", {
       grade: profileData.grade,
       gpaBand: profileData.gpaBand,
       introduction: profileData.introduction,
-    });
+    }, config);
     return response.data.data;
   } catch (error) {
     const err = new Error(
