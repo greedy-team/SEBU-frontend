@@ -84,7 +84,7 @@ function Header() {
           </span>
         </Link>
 
-        <nav className="ml-6 hidden items-center gap-1 md:flex">
+        <nav className="ml-6 hidden items-center gap-1 lg:flex">
           {NAV_ITEMS.map(({ to, label }) => (
             <NavLink key={to} to={to} className={navItemClass}>
               {label}
@@ -98,13 +98,13 @@ function Header() {
           onClick={() => setMenuOpen(true)}
           aria-label="메뉴 열기"
           aria-expanded={menuOpen}
-          className="ml-auto flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-gray-100 md:hidden"
+          className="ml-auto flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-gray-100 lg:hidden"
         >
           <HamburgerIcon />
         </button>
 
         {/* 데스크톱: 사용자 메뉴 */}
-        <div className="ml-auto hidden items-center gap-1 md:flex">
+        <div className="ml-auto hidden items-center gap-1 lg:flex">
           {user ? (
             <>
               <Link
