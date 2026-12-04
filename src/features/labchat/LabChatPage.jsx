@@ -80,7 +80,7 @@ function Conversation({ params, session }) {
         <button onClick={() => select(match.laboratoryId)} className="text-left font-bold text-brand-600">{match.name} →</button>
         <p className="mt-2 break-words">{match.reason}</p>
         <details className="mt-2 text-sm text-gray-600"><summary className="cursor-pointer">추천 근거</summary>
-          {result.sources.filter(s => match.evidenceRefs.includes(s.ref)).map(s => <p key={s.ref} className="mt-2 break-words"><strong>{kinds[s.kind]}</strong> · {s.excerpt}</p>)}
+          {result.sources.filter(s => match.evidenceRefs.includes(s.ref)).map(s => <p key={s.ref} className="mt-2 break-words"><strong>{s.laboratoryId !== match.laboratoryId && "기준 연구실 · "}{kinds[s.kind]}</strong> · {s.excerpt}</p>)}
         </details>
       </article>)}
       {result.clarification && <p className="mt-2">{result.clarification}</p>}
