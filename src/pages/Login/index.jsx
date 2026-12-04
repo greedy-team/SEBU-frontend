@@ -1,5 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import LoginForm from "../../features/auth/components/LoginForm";
+import LocalQaLogin from "../../features/auth/components/LocalQaLogin";
+
+const localQa = import.meta.env.MODE === "ai-local";
 
 /**
  * 로그인 페이지.
@@ -75,7 +78,7 @@ function LoginPage() {
           학부연구생 탐색을 시작해보세요.
         </p>
 
-        <LoginForm />
+        {localQa ? <LocalQaLogin /> : <LoginForm />}
 
         {/* 첫 문장이 한 줄에 들어가도록 글자를 작게 하고, 좁은 화면은 안쪽 여백도 줄였다 */}
         <div className="mt-5 flex items-start gap-2 rounded-control bg-brand-50 px-3 py-3.5 sm:gap-2.5 sm:px-4">
@@ -83,9 +86,11 @@ function LoginPage() {
             <InfoIcon />
           </span>
           <p className="text-[10.5px] leading-relaxed break-keep text-balance text-gray-600 sm:text-[11px]">
-            세종대학교 포털(portal.sejong.ac.kr) 계정으로 로그인하세요.
-            <br />
-            재학생·교직원만 이용할 수 있어요.
+            {localQa ? "로컬 환경에서는 학번과 비밀번호 입력 없이 테스트 계정으로 접속할 수 있어요." : <>
+              세종대학교 포털(portal.sejong.ac.kr) 계정으로 로그인하세요.
+              <br />
+              재학생·교직원만 이용할 수 있어요.
+            </>}
           </p>
         </div>
       </main>
