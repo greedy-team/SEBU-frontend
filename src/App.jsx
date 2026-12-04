@@ -4,6 +4,7 @@ import HomePage from "./pages/Home";
 import SearchPage from "./pages/Search";
 import LabChatPage from "./features/labchat/LabChatPage";
 import { labChatEnabled } from "./features/labchat/LabChatLink";
+import LabChatLauncher from "./features/labchat/LabChatLauncher";
 import CollegeView from "./pages/CollegeView";
 import LoginPage from "./pages/Login";
 import MyPage from "./pages/MyPage";
@@ -38,6 +39,7 @@ function App() {
       <RateLimitToast />
       <FetchingIndicator />
       <ScrollToTopButton />
+      <LabChatLauncher />
       <Routes>
         <Route path="/" element={<HomePage />} />
         {newsEnabled && <Route path="/news" element={<NewsList />} />}
