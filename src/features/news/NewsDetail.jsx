@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useLaboratoriesQuery } from "../../api/queries/laboratories";
 import { BookmarkedLabDetailModal } from "../../components/common/LabDetailModal";
 import Header from "../../components/layout/Header";
+import LabChatLink from "../labchat/LabChatLink";
 import NewsState from "./NewsState";
 import { useNewsDetail, useNewsList } from "./newsApi";
 import { formatSummaryBullet } from "./formatSummaryBullet";
@@ -83,6 +84,7 @@ function RecommendationReason({ matches, researchFields }) {
 }
 
 function RelatedLaboratories({ labs, evidenceByLab }) {
+  const { articleId } = useParams();
   const [selectedLab, setSelectedLab] = useState(null);
   const opener = useRef(null);
   const closeLab = () => {
@@ -124,6 +126,7 @@ function RelatedLaboratories({ labs, evidenceByLab }) {
                 matches={evidenceByLab?.[lab.id] ?? []}
                 researchFields={lab.researchFields}
               />
+              <LabChatLink entry="NEWS" articleId={articleId} laboratoryId={lab.id}>기사와 연구실 연결점 묻기</LabChatLink>
             </article>
           ))}
         </div>

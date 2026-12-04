@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import LabChatLink from "../../labchat/LabChatLink";
 import { REVIEW_EVALUATIONS, REVIEW_TAG } from "../../../constants/labReview";
 import { useLaboratoryRecommendation } from "../hooks/useLaboratoryRecommendation";
 
@@ -100,6 +101,7 @@ function RecommendationCard({ result }) {
         className="mt-3 inline-flex rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600 active:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
         연구실 후기 보기
       </Link>
+      <LabChatLink entry="MYPAGE" laboratoryId={laboratory.id}>내 조건과 비교하기</LabChatLink>
     </article>
   );
 }

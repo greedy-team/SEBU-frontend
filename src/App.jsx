@@ -2,6 +2,8 @@ import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/Home";
 import SearchPage from "./pages/Search";
+import LabChatPage from "./features/labchat/LabChatPage";
+import { labChatEnabled } from "./features/labchat/LabChatLink";
 import CollegeView from "./pages/CollegeView";
 import LoginPage from "./pages/Login";
 import MyPage from "./pages/MyPage";
@@ -41,6 +43,7 @@ function App() {
         {newsEnabled && <Route path="/news" element={<NewsList />} />}
         {newsEnabled && <Route path="/news/:articleId" element={<NewsDetail />} />}
         <Route path="/search" element={<SearchPage />} />
+        {labChatEnabled && <Route path="/lab-chat" element={<LabChatPage />} />}
         <Route path="/colleges" element={<CollegeView />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/mypage" element={<MyPage />} />

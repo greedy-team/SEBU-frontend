@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Header from "../../components/layout/Header";
+import LabChatLink from "../../features/labchat/LabChatLink";
 import SearchBar from "../../features/search/components/SearchBar";
 import DetailedFilterPanel from "../../features/search/components/DetailedFilterPanel";
 import ActiveFilterBar from "../../features/search/components/ActiveFilterBar"; // 🔥 불러오기!
@@ -63,6 +64,7 @@ function SearchPage() {
             onChange={setSearchInput}
             onSearch={handleSearch}
           />
+          <LabChatLink>AI로 연구실 찾기</LabChatLink>
         </div>
         {isLoading && (
           <div className="flex items-center justify-center py-32">

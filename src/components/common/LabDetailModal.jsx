@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LabChatLink from "../../features/labchat/LabChatLink";
 import { Link } from "react-router-dom";
 import BookmarkIcon from "./BookmarkIcon";
 import { useLabBookmark } from "../../hooks/useLabBookmark";
@@ -191,6 +192,7 @@ function LabDetailModal({
           >
             랩실 후기 보러가기
           </Link>
+          <LabChatLink laboratoryId={lab.id} similar>이 연구실과 비슷한 곳</LabChatLink>
 
           <button
             onClick={onToggleBookmark}
