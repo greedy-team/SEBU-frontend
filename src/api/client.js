@@ -1,25 +1,30 @@
 import axios from "axios";
-import { useAuthStore } from "../store/authStore";
 import { useErrorStore } from "../store/errorStore";
+import { useAuthStore } from "../store/authStore";
 
 const client = axios.create({
-  /**
-   * 언제나 상대경로입니다.
-   *   개발  : vite의 server.proxy가 /api 를 백엔드로 넘깁니다
-   *   배포  : vercel.json의 rewrites가 같은 일을 합니다
-   *
-   * 절대 주소를 쓰면 브라우저가 다른 사이트로 보기 때문에
-   * CORS 허용이 필요하고, refresh 토큰 쿠키(SameSite=Lax)도 전송되지 않습니다.
-   * MSW를 쓸 때와 실제 서버를 쓸 때 경로가 같아야 코드도 안 갈립니다.
-   */
   baseURL: "/api/v1",
   withCredentials: true,
+  xsrfCookieName: "XSRF-TOKEN",
+  xsrfHeaderName: "X-XSRF-TOKEN",
 });
 
-// Rate Limit 해제 시간
 let rateLimitedUntil = null;
+let isRefreshing = false;
+let failedQueue = [];
 
-// 요청 인터셉터 - Rate Limit 체크 + 토큰 자동 첨부
+const processQueue = (error) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve();
+    }
+  });
+  failedQueue = [];
+};
+
+// 요청 인터셉터 - Rate Limit 체크
 client.interceptors.request.use((config) => {
   if (rateLimitedUntil && Date.now() < rateLimitedUntil) {
     const retryAfter = Math.ceil((rateLimitedUntil - Date.now()) / 1000);
@@ -30,23 +35,82 @@ client.interceptors.request.use((config) => {
     error.retryAfter = retryAfter;
     return Promise.reject(error);
   }
-
-  const { accessToken } = useAuthStore.getState();
-  if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
-  }
   return config;
 });
 
-// 응답 인터셉터 - 429면 errorStore에 저장
 client.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const originalRequest = error.config;
+
+    // 429 처리
     if (error.response?.status === 429) {
       const retryAfter = Number(error.response.headers["retry-after"] ?? 30);
       rateLimitedUntil = Date.now() + retryAfter * 1000;
-      useErrorStore.getState().setRateLimitError(retryAfter); // 전역 상태에 저장
+      useErrorStore.getState().setRateLimitError(retryAfter);
+      return Promise.reject(error);
     }
+
+    // 403 CSRF 실패 처리
+    if (error.response?.status === 403) {
+      const errorCode = error.response?.data?.error?.code;
+      if (errorCode === "CSRF_TOKEN_INVALID" && !originalRequest._csrfRetry) {
+        originalRequest._csrfRetry = true;
+        try {
+          await client.get("/auth/csrf");
+          return client(originalRequest);
+        } catch {
+          return Promise.reject(error);
+        }
+      }
+    }
+
+    // 401 처리
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      const errorCode = error.response?.data?.error?.code;
+
+      // ACCESS_TOKEN_INVALID → 탈퇴 계정 or 인증 버전 불일치
+      // refresh 호출 없이 바로 clearAuth
+      if (errorCode === "ACCESS_TOKEN_INVALID") {
+        useAuthStore.getState().clearAuth();
+        return Promise.reject(error);
+      }
+
+      // refresh, csrf, me, recovery 요청은 재시도 안 함
+      if (
+        originalRequest.url.includes("/auth/refresh") ||
+        originalRequest.url.includes("/auth/csrf") ||
+        originalRequest.url.includes("/auth/recovery") ||
+        originalRequest.url.includes("/me")
+      ) {
+        return Promise.reject(error);
+      }
+
+      // ACCESS_TOKEN_EXPIRED → refresh 시도
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then(() => client(originalRequest))
+          .catch((err) => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        await client.post("/auth/refresh");
+        processQueue(null);
+        return client(originalRequest);
+      } catch (refreshError) {
+        processQueue(refreshError);
+        useAuthStore.getState().clearAuth();
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
     return Promise.reject(error);
   },
 );

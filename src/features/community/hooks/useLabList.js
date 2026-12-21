@@ -1,45 +1,41 @@
-import { useEffect, useState } from "react";
-import { getLabs } from "../api/communityApi";
+import { useMemo, useState } from "react";
+import { useLaboratoriesQuery } from "../../../api/queries/laboratories";
+export const SORT_OPTIONS = {
+  REVIEW_COUNT_DESC: "후기 많은 순",
+  NAME_ASC: "이름순",
+};
 
-const PAGE_SIZE = 20;
-
-/** 후기 많은 순 연구실 목록. */
 export function useLabList() {
-  const [labs, setLabs] = useState([]);
-  const [totalElements, setTotalElements] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortType, setSortType] = useState("REVIEW_COUNT_DESC");
 
-  useEffect(() => {
-    let ignore = false;
+  const { data: rawLabs = [], isLoading, error } = useLaboratoriesQuery();
 
-    const fetchLabs = async () => {
-      setIsLoading(true);
-      setError(null);
+  const handleSearch = () => setSearchTerm(searchInput.trim());
 
-      try {
-        const { ok, result } = await getLabs({ page: 0, size: PAGE_SIZE });
-        if (ignore) return;
+  const labs = useMemo(() => {
+    const keyword = searchTerm.toLowerCase();
+    const filtered = keyword
+      ? rawLabs.filter((lab) => lab.name.toLowerCase().includes(keyword))
+      : rawLabs;
 
-        if (!ok || !result.success) {
-          setError("연구실 목록을 불러오지 못했어요.");
-          return;
-        }
+    return [...filtered].sort((a, b) =>
+      sortType === "NAME_ASC"
+        ? a.name.localeCompare(b.name)
+        : (b.reviewCount ?? 0) - (a.reviewCount ?? 0),
+    );
+  }, [rawLabs, searchTerm, sortType]);
 
-        setLabs(result.data.laboratories ?? []);
-        setTotalElements(result.data.totalElements ?? 0);
-      } catch {
-        if (!ignore) setError("서버와 연결할 수 없어요.");
-      } finally {
-        if (!ignore) setIsLoading(false);
-      }
-    };
-
-    fetchLabs();
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  return { labs, totalElements, isLoading, error };
+  return {
+    labs,
+    totalElements: labs.length,
+    isLoading,
+    error,
+    searchInput,
+    setSearchInput,
+    handleSearch,
+    sortType,
+    setSortType,
+  };
 }

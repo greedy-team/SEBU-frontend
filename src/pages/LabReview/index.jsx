@@ -3,11 +3,9 @@ import Header from "../../components/layout/Header";
 import ReviewCard from "../../features/community/components/ReviewCard";
 import ReviewTagSummary from "../../features/community/components/ReviewTagSummary";
 import { useLabReviews } from "../../features/community/hooks/useLabReviews";
-import { useAuthStore } from "../../store/authStore";
 
 function LabReviewPage() {
   const { laboratoryId } = useParams();
-  const accessToken = useAuthStore((state) => state.accessToken);
 
   const {
     laboratory,
@@ -18,7 +16,7 @@ function LabReviewPage() {
     isLoading,
     errorCode,
     loadMore,
-  } = useLabReviews(laboratoryId, accessToken);
+  } = useLabReviews(laboratoryId); 
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -28,7 +26,7 @@ function LabReviewPage() {
           to="/community/labs"
           className="inline-flex items-center gap-1 text-sm text-gray-500 transition-colors hover:text-gray-900"
         >
-          <span aria-hidden="true">‹</span> 랩실 평가로 돌아가기
+          <span aria-hidden="true">‹</span> 랩실 후기로 돌아가기
         </Link>
 
         {isLoading && (
