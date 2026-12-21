@@ -16,7 +16,7 @@ function LabReviewPage() {
     isLoading,
     errorCode,
     loadMore,
-  } = useLabReviews(laboratoryId); 
+  } = useLabReviews(laboratoryId, { useSnapshot: true });
 
   return (
     <div className="min-h-screen bg-gray-50">

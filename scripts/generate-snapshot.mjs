@@ -31,8 +31,32 @@ if (!laboratories?.length || !colleges?.length) {
 
 const publicLabs = laboratories.map((lab) => ({ ...lab, bookmarked: false }));
 
+// 후기가 있는 연구실만 첫 페이지(20개)를 저장. 후기가 없는 연구실은
+// 화면에서 laboratories.json의 reviewCount(0)로 바로 "후기 없음"을 보여 줌.
+// 후기 응답에는 작성자 정보가 없음. 개인별 값(reviewedByMe)은 저장하지 않음.
+const REVIEW_PAGE_SIZE = 20;
+const reviews = {};
+for (const lab of publicLabs.filter((l) => (l.reviewCount ?? 0) > 0)) {
+  const data = await getData(
+    `/laboratories/${lab.id}/reviews?page=0&size=${REVIEW_PAGE_SIZE}`,
+  );
+  reviews[lab.id] = {
+    reviews: data.reviews ?? [],
+    totalElements: data.totalElements ?? 0,
+    hasNext: data.hasNext ?? false,
+  };
+}
+const reviewTotal = Object.values(reviews).reduce(
+  (sum, r) => sum + r.reviews.length,
+  0,
+);
+
 await mkdir(OUT_DIR, { recursive: true });
 await writeFile(new URL("laboratories.json", OUT_DIR), JSON.stringify(publicLabs));
 await writeFile(new URL("colleges.json", OUT_DIR), JSON.stringify(colleges));
+await writeFile(new URL("reviews.json", OUT_DIR), JSON.stringify(reviews));
 
-console.log(`연구실 ${publicLabs.length}개, 단과대 ${colleges.length}개 저장 완료`);
+console.log(
+  `연구실 ${publicLabs.length}개, 단과대 ${colleges.length}개, ` +
+    `후기 ${reviewTotal}개(연구실 ${Object.keys(reviews).length}곳) 저장 완료`,
+);
