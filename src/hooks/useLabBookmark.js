@@ -5,6 +5,7 @@ import { useAuthStore } from "../store/authStore";
 import { queryClient } from "../api/queryClient";
 import {
   LABORATORIES_KEY,
+  isLaboratoriesSnapshot,
   updateLabBookmarkCache,
 } from "../api/queries/laboratories";
 
@@ -59,6 +60,12 @@ export function useLabBookmark(lab, { onUnbookmark } = {}) {
     e?.stopPropagation();
     if (!user) {
       navigate("/login", { state: { from: window.location.pathname } });
+      return;
+    }
+    // 아직 저장본을 보여 주는 중이면 내 북마크 상태를 모름 (저장본은 전부 false).
+    // 이때 누르면 잘못된 방향으로 바뀌고, 진행 중인 서버 요청까지 취소되므로 무시.
+    const labsState = queryClient.getQueryState(LABORATORIES_KEY);
+    if (isLaboratoriesSnapshot() && labsState?.fetchStatus === "fetching") {
       return;
     }
     mutate(bookmarked);
