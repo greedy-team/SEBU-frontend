@@ -12,6 +12,7 @@ export function useColleges() {
     queryFn: fetchColleges,
     initialData: collegesSnapshot,
     initialDataUpdatedAt: 0,
+    meta: { silentRefresh: true }, // 뒤에서 갱신할 때 "업데이트 중" 알림을 띄우지 않음
     staleTime: 1000 * 60 * 60, // 1시간 (연구실 목록과 동일)
   });
 
