@@ -43,7 +43,6 @@ export function useLabBookmark(lab, { onUnbookmark } = {}) {
 
     // 실패 시 이전 캐시로 롤백
     onError: (_, __, context) => {
-      void track('sebu_action_failed', { action: 'bookmark', error_code: 'request_failed' });
       if (context?.previous) {
         queryClient.setQueryData(LABORATORIES_KEY, context.previous);
       }

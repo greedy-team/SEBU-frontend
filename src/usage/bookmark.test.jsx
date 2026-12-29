@@ -34,7 +34,8 @@ it('rolls back a failed bookmark without recording success', async () => {
   addLabBookmark.mockRejectedValue(new Error('failure containing private request text'));
   const { result } = renderHook(() => useLabBookmark({ id: 42, bookmarked: false }), { wrapper });
   act(() => result.current.toggleBookmark());
-  await waitFor(() => expect(track).toHaveBeenCalledWith('sebu_action_failed', { action: 'bookmark', error_code: 'request_failed' }));
+  await waitFor(() => expect(queryClient.getQueryData(['laboratories'])[0].bookmarked).toBe(false));
+  expect(track).not.toHaveBeenCalled();
   expect(track).not.toHaveBeenCalledWith('sebu_bookmark_added', expect.anything());
   expect(queryClient.getQueryData(['laboratories'])[0].bookmarked).toBe(false);
 });

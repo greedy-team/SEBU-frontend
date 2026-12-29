@@ -1,10 +1,8 @@
 import { safeProperties, sanitizeEvent } from './events';
-import { useAuthStore } from '../store/authStore';
-import { deviceType, maskReplayAttribute, maskReplayRequest, replayRouteAllowed } from './replay';
+import { deviceType } from './device';
 import { projectToken, rewriteIngestionPath } from './project';
 
 const CONSENT_KEY = 'sebu.analytics-consent.v1';
-const REPLAY_KEY = 'sebu.replay-consent.v1';
 let client;
 let loading;
 let generation = 0;
@@ -15,14 +13,6 @@ export function getConsent() {
     const value = localStorage.getItem(CONSENT_KEY);
     return value === 'accepted' || value === 'declined' ? value : 'unset';
   } catch { return 'unset'; }
-}
-
-export function getReplayConsent() {
-  try { return localStorage.getItem(REPLAY_KEY) === 'accepted' ? 'accepted' : 'declined'; } catch { return 'declined'; }
-}
-
-function replayPermitted() {
-  return permitted() && getReplayConsent() === 'accepted' && replayRouteAllowed(window.location.pathname);
 }
 
 export function isAnalyticsAvailable() {
@@ -57,15 +47,12 @@ async function getClient() {
         disable_session_recording: true,
         disable_surveys: true,
         enable_recording_console_log: false,
-        disable_external_dependency_loading: false,
+        disable_external_dependency_loading: true,
         advanced_disable_feature_flags: true,
         save_referrer: false,
         save_campaign_params: false,
-        // GeoIP enrichment supplies country; project settings discard the original IP.
-        ip: true,
         respect_dnt: true,
-        session_recording: { maskAllInputs: true, maskTextSelector: '*', blockSelector: '.ph-no-capture, img, video, canvas, input[type="file"]', maskAttributeFn: maskReplayAttribute, maskCapturedNetworkRequestFn: maskReplayRequest, recordHeaders: false, recordBody: false, recordCrossOriginIframes: false, captureJsonLd: false },
-        before_send: (event) => sanitizeEvent(event, replayPermitted()),
+        before_send: sanitizeEvent,
       });
       client?.opt_in_capturing({ captureEventName: false });
       return client;
@@ -75,7 +62,7 @@ async function getClient() {
 }
 
 export async function track(event, properties) {
-  const safe = safeProperties(event, { ...properties, device_type: deviceType(navigator.userAgent), is_authenticated: useAuthStore.getState().status === 'authenticated' });
+  const safe = safeProperties(event, { ...properties, device_type: deviceType(navigator.userAgent) });
   if (!safe || !permitted()) return false;
   const version = generation;
   try {
@@ -88,42 +75,29 @@ export async function track(event, properties) {
   } catch { return false; } // Analytics failures must not break product actions.
 }
 
-export function setConsent(accepted, replayAccepted = false) {
+export function setConsent(accepted) {
   generation += 1;
   try { localStorage.setItem(CONSENT_KEY, accepted ? 'accepted' : 'declined'); } catch { /* fail closed */ }
-  try { localStorage.setItem(REPLAY_KEY, accepted && replayAccepted ? 'accepted' : 'declined'); } catch { /* fail closed */ }
-  if (!replayAccepted && client) client.stopSessionRecording();
+  // Retire the previous recording choice. It can never enable recording again.
+  try { localStorage.removeItem('sebu.replay-consent.v1'); } catch { /* optional cleanup */ }
   if (!accepted && client) {
-    client.stopSessionRecording();
     client.opt_out_capturing();
     client = undefined;
   }
   if (accepted && client) client.opt_in_capturing({ captureEventName: false });
   listeners.forEach((listener) => listener());
-  void syncReplay();
-}
-
-export async function syncReplay() {
-  try {
-    if (!replayPermitted()) { client?.stopSessionRecording(); return; }
-    const version = generation;
-    const sdk = await getClient();
-    if (sdk && generation === version && replayPermitted()) sdk.startSessionRecording();
-  } catch { /* Recording failure must not affect the app. */ }
 }
 
 export function subscribeConsent(listener) {
   listeners.add(listener);
   const onStorage = (event) => {
-    if (event.key !== CONSENT_KEY && event.key !== REPLAY_KEY && event.key !== null) return;
+    if (event.key !== CONSENT_KEY && event.key !== null) return;
     generation += 1;
     if (getConsent() !== 'accepted' && client) {
-      client.stopSessionRecording();
       client.opt_out_capturing();
       client = undefined;
     }
     listener();
-    void syncReplay();
   };
   window.addEventListener('storage', onStorage);
   return () => { listeners.delete(listener); window.removeEventListener('storage', onStorage); };

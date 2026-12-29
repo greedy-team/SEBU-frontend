@@ -1,6 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
-import { replayRouteAllowed } from "./usage/replay";
+import { lazy, Suspense, useState } from "react";
+import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/Home";
 import SearchPage from "./pages/Search";
 import CollegeView from "./pages/CollegeView";
@@ -28,16 +27,16 @@ const TermsPage = lazy(() => import("./pages/Terms"));
 
 function App() {
   useAuthRestore();
-  const { pathname } = useLocation();
+  const [usageSettingsOpen, setUsageSettingsOpen] = useState(false);
 
   return (
     <>
-      <Analytics />
+      <Analytics settingsOpen={usageSettingsOpen} onClose={() => setUsageSettingsOpen(false)} />
       <ScrollToTop />
       <RateLimitToast />
       <FetchingIndicator />
       <ScrollToTopButton />
-      <div className={replayRouteAllowed(pathname) ? 'contents' : 'ph-no-capture'}><Routes>
+      <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/colleges" element={<CollegeView />} />
@@ -77,8 +76,8 @@ function App() {
           element={<LabReviewWritePage />}
         />
         <Route path="*" element={<NotFoundPage />} />
-      </Routes></div>
-      <Footer />
+      </Routes>
+      <Footer onOpenUsageSettings={() => setUsageSettingsOpen(true)} />
     </>
   );
 }

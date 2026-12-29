@@ -23,7 +23,7 @@ function GithubIcon() {
 
 const linkClass = "transition-colors hover:text-white";
 
-function Footer() {
+function Footer({ onOpenUsageSettings }) {
   return (
     <footer className="bg-gray-900 text-gray-300">
       <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 md:px-6 md:pb-12">
@@ -67,6 +67,11 @@ function Footer() {
                   <Link to="/privacy" className={linkClass}>
                     개인정보 처리방침
                   </Link>
+                </li>
+                <li>
+                  <button type="button" onClick={onOpenUsageSettings} className={linkClass}>
+                    사용 통계 설정
+                  </button>
                 </li>
               </ul>
             </div>
