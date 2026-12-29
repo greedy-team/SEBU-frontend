@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pageName, safeProperties, sanitizeEvent } from './events';
+import { safeProperties, sanitizeEvent } from './events';
+import { pageName } from './pages';
 
 describe('analytics privacy boundary', () => {
   it('drops arbitrary strings, user identifiers, raw queries and extra nested data', () => {
@@ -10,8 +11,9 @@ describe('analytics privacy boundary', () => {
     expect(safeProperties('sebu_bookmark_added', { laboratory_id: 'private' })).toEqual({});
   });
   it('removes SDK-added URLs/referrers and profile data at the final send boundary', () => {
-    const result = sanitizeEvent({ event: 'sebu_page_viewed', properties: { page_name: 'search', device_layout: 'mobile', '$current_url': 'https://www.sebu.kr/?keyword=private', '$referrer': 'private', '$set': { email: 'private@example.com' }, distinct_id: 'anonymous-id', '$session_id': 'session' } });
-    expect(result.properties).toEqual({ page_name: 'search', device_layout: 'mobile', distinct_id: 'anonymous-id', '$session_id': 'session', '$process_person_profile': false, '$geoip_disable': true });
+    const result = sanitizeEvent({ event: 'sebu_search_submitted', properties: { result_count: 25, page_name: 'search', device_layout: 'mobile', '$current_url': 'https://www.sebu.kr/?keyword=private', '$referrer': 'private', '$set': { email: 'private@example.com' }, distinct_id: 'anonymous-id', '$session_id': 'session' } });
+    expect(result.properties).toEqual({ result_count: 25, distinct_id: 'anonymous-id', '$session_id': 'session', '$process_person_profile': false, '$geoip_disable': true });
+    for (const event of ['$pageview', 'sebu_page_viewed', 'sebu_pageview_total']) expect(sanitizeEvent({ event, properties: {} })).toBeNull();
     expect(sanitizeEvent({ event: '$autocapture', properties: {} })).toBeNull();
     expect(sanitizeEvent({ event: '$snapshot', properties: { private: 'text' } })).toBeNull();
   });

@@ -1,9 +1,12 @@
-// Only the consent-gated SDK route invokes this handler. App/API routes are untouched.
+import { handlePageTotal } from './src/usage/pageTotalsServer.js';
+
+// SDK clicks require consent; /total/ accepts only an identifier-free page category.
 export const config = { matcher: '/sebu-pulse/:path*', runtime: 'nodejs' };
 
 export default async function middleware(request) {
   const incoming = new URL(request.url);
   const incomingPath = incoming.pathname.slice('/sebu-pulse'.length);
+  if (incomingPath === '/total/') return handlePageTotal(request);
   const path = ({ '/submit/': '/i/v0/e/', '/submit-legacy/': '/e/' })[incomingPath] || incomingPath;
   const assets = /^\/array\/ph[csx]_[\w-]+\/config\/?$/.test(path);
   const ingestion = /^\/(?:e|i\/v\d+\/e)\/?$/.test(path);
