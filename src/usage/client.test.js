@@ -21,42 +21,42 @@ describe('analytics consent and environment', () => {
   it('does not initialize the SDK or send before consent or after rejection', async () => {
     expect(await analytics.track('sebu_page_viewed', { page_name: 'home' })).toBe(false);
     analytics.setConsent(false);
-    expect(await analytics.track('sebu_login_succeeded')).toBe(false);
+    expect(await analytics.track('sebu_search_submitted')).toBe(false);
     expect(init).not.toHaveBeenCalled();
     expect(sdk.capture).not.toHaveBeenCalled();
   });
   it('sends only approved fields after consent, opts out on withdrawal, and permits later reconsent', async () => {
     analytics.setConsent(true);
     expect(await analytics.track('sebu_bookmark_added', { laboratory_id: 42, email: 'private' })).toBe(true);
-    expect(sdk.capture).toHaveBeenCalledWith('sebu_bookmark_added', { laboratory_id: 42, device_type: 'desktop', is_authenticated: false });
-    expect(init.mock.calls[0][1]).toMatchObject({ autocapture: false, capture_pageview: false, disable_session_recording: true, person_profiles: 'never', ip: true });
+    expect(sdk.capture).toHaveBeenCalledWith('sebu_bookmark_added', { laboratory_id: 42, device_type: 'desktop' });
+    expect(init.mock.calls[0][1]).toMatchObject({ autocapture: false, capture_pageview: false, disable_session_recording: true, disable_external_dependency_loading: true, person_profiles: 'never' });
     analytics.setConsent(false);
     expect(sdk.opt_out_capturing).toHaveBeenCalledOnce();
-    expect(await analytics.track('sebu_login_succeeded')).toBe(false);
+    expect(await analytics.track('sebu_search_submitted')).toBe(false);
     analytics.setConsent(true);
-    expect(await analytics.track('sebu_login_succeeded')).toBe(true);
+    expect(await analytics.track('sebu_search_submitted')).toBe(true);
   });
   it.each(['localhost', 'preview.vercel.app', 'sebu.kr'])('excludes %s even after consent', async (hostname) => {
     window.location.hostname = hostname;
     analytics.setConsent(true);
-    expect(await analytics.track('sebu_login_succeeded')).toBe(false);
+    expect(await analytics.track('sebu_search_submitted')).toBe(false);
     expect(init).not.toHaveBeenCalled();
   });
   it('respects DNT/GPC and missing project configuration', async () => {
     analytics.setConsent(true);
     navigator.doNotTrack = '1';
-    expect(await analytics.track('sebu_login_succeeded')).toBe(false);
+    expect(await analytics.track('sebu_search_submitted')).toBe(false);
     navigator.doNotTrack = '0';
     navigator.globalPrivacyControl = true;
-    expect(await analytics.track('sebu_login_succeeded')).toBe(false);
+    expect(await analytics.track('sebu_search_submitted')).toBe(false);
     navigator.globalPrivacyControl = false;
     vi.stubEnv('VITE_POSTHOG_KEY', '');
-    expect(await analytics.track('sebu_login_succeeded')).toBe(false);
+    expect(await analytics.track('sebu_search_submitted')).toBe(false);
     expect(init).not.toHaveBeenCalled();
   });
   it('cancels a pending initialization after consent is withdrawn', async () => {
     analytics.setConsent(true);
-    const pending = analytics.track('sebu_login_succeeded');
+    const pending = analytics.track('sebu_search_submitted');
     analytics.setConsent(false);
     expect(await pending).toBe(false);
     expect(sdk.capture).not.toHaveBeenCalled();
@@ -64,26 +64,20 @@ describe('analytics consent and environment', () => {
   it('does not let SDK failures break product actions', async () => {
     init.mockImplementation(() => { throw new Error('SDK unavailable'); });
     analytics.setConsent(true);
-    expect(await analytics.track('sebu_login_succeeded')).toBe(false);
+    expect(await analytics.track('sebu_search_submitted')).toBe(false);
   });
-  it('requires separate replay consent and stops when entering a sensitive route', async () => {
+  it('never permits recording even when an old recording consent is present', async () => {
+    localStorage.setItem('sebu.replay-consent.v1', 'accepted');
     analytics.setConsent(true);
     await analytics.track('sebu_page_viewed', { page_name: 'search' });
-    await analytics.syncReplay();
+    expect(localStorage.getItem('sebu.replay-consent.v1')).toBeNull();
     expect(sdk.startSessionRecording).not.toHaveBeenCalled();
-    analytics.setConsent(true, true);
-    await analytics.syncReplay();
-    expect(sdk.startSessionRecording).toHaveBeenCalled();
     const beforeSend = init.mock.calls[0][1].before_send;
     const snapshot = { event: '$snapshot', properties: { '$snapshot_data': [1], '$session_id': 'anonymous', '$current_url': 'private' } };
-    expect(beforeSend(snapshot).properties).toEqual({ '$snapshot_data': [1], '$session_id': 'anonymous' });
+    expect(beforeSend(snapshot)).toBeNull();
     window.location.pathname = '/login';
-    await analytics.syncReplay();
-    expect(sdk.stopSessionRecording).toHaveBeenCalled();
     expect(beforeSend(snapshot)).toBeNull();
-    window.location.pathname = '/search';
-    analytics.setConsent(true, false);
-    expect(beforeSend(snapshot)).toBeNull();
+    expect(analytics.syncReplay).toBeUndefined();
   });
   it('sends normalized standard pageviews for the built-in overview', async () => {
     analytics.setConsent(true);

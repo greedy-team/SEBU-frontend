@@ -4,9 +4,9 @@ export const config = { matcher: '/sebu-pulse/:path*', runtime: 'nodejs' };
 export default async function middleware(request) {
   const incoming = new URL(request.url);
   const incomingPath = incoming.pathname.slice('/sebu-pulse'.length);
-  const path = ({ '/submit/': '/i/v0/e/', '/submit-legacy/': '/e/', '/frames/': '/s/' })[incomingPath] || incomingPath;
-  const assets = path.startsWith('/static/') || path.startsWith('/array/');
-  const ingestion = /^\/(?:e|s|i\/v\d+\/(?:e|s)|flags)\/?$/.test(path);
+  const path = ({ '/submit/': '/i/v0/e/', '/submit-legacy/': '/e/' })[incomingPath] || incomingPath;
+  const assets = /^\/array\/ph[csx]_[\w-]+\/config\/?$/.test(path);
+  const ingestion = /^\/(?:e|i\/v\d+\/e)\/?$/.test(path);
   if ((!assets && !ingestion) || !['GET', 'POST', 'OPTIONS'].includes(request.method)) {
     return new Response('Not found', { status: 404 });
   }
@@ -25,8 +25,6 @@ export default async function middleware(request) {
   }
   const publicAuth = request.headers.get('authorization');
   if (!assets && /^Bearer ph[csx]_/.test(publicAuth || '')) headers.set('authorization', publicAuth);
-  const clientIp = request.headers.get('x-vercel-forwarded-for') || request.headers.get('x-forwarded-for');
-  if (clientIp) headers.set('x-forwarded-for', clientIp);
 
   try {
     const body = request.method === 'POST' ? await request.arrayBuffer() : undefined;

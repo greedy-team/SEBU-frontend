@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { track } from "../../../usage/client";
 import { useNavigate, useLocation } from "react-router-dom";
 import { sejongLogin } from "../api/authApi";
 import { useAuthStore } from "../../../store/authStore";
@@ -31,7 +30,6 @@ export const useLogin = ({ onRecoveryRequired } = {}) => {
       const { ok, result } = await sejongLogin(studentId, password);
 
       if (!ok || !result.success) {
-        void track('sebu_action_failed', { action: 'login', error_code: 'request_failed' });
         const errorCode = result.error?.code;
 
         // 탈퇴 후 복구 대기시간 미경과
@@ -65,7 +63,6 @@ export const useLogin = ({ onRecoveryRequired } = {}) => {
       // 정상 로그인 (AUTHENTICATED). 신규 회원도 같은 흐름이다 —
       // 이용약관·개인정보 동의는 로그인 화면의 필수 체크박스에서 매번 받는다.
       setAuth(user);
-      void track('sebu_login_succeeded');
 
       const from = location.state?.from;
       if (!from || from === "/login") {
@@ -73,8 +70,7 @@ export const useLogin = ({ onRecoveryRequired } = {}) => {
       } else {
         navigate(from);
       }
-    } catch (error) {
-      void track('sebu_action_failed', { action: 'login', error_code: 'network_error' });
+    } catch {
       setErrorInfo({ message: "서버와 연결할 수 없습니다.", field: "global" });
     } finally {
       setIsLoading(false);

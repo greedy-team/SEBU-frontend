@@ -36,7 +36,6 @@ function LabReviewWritePage() {
       const { ok, result } = await createLabReview(laboratoryId, body);
 
       if (!ok || !result.success) {
-        void track('sebu_action_failed', { action: 'review', error_code: 'request_failed' });
         return {
           ok: false,
           message: toLabReviewErrorMessage(result.error?.code),
@@ -47,7 +46,6 @@ function LabReviewWritePage() {
       navigate(listPath);
       return { ok: true };
     } catch {
-      void track('sebu_action_failed', { action: 'review', error_code: 'network_error' });
       return {
         ok: false,
         message: toLabReviewErrorMessage("NETWORK_ERROR"),
