@@ -14,7 +14,7 @@ vi.mock('./client', () => ({
   subscribeConsent: (listener) => { state.listeners.add(listener); return () => state.listeners.delete(listener); },
   setConsent: vi.fn((accepted) => { state.consent = accepted ? 'accepted' : 'declined'; state.listeners.forEach(listener => listener()); }),
 }));
-vi.mock('./useViewEvent', () => ({ useViewEvent: vi.fn() }));
+vi.mock('./pageTotals', () => ({ usePageTotals: vi.fn() }));
 
 function Settings() {
   const [open, setOpen] = useState(false);
@@ -34,7 +34,8 @@ it('offers equally accessible allow and reject choices without a modal or record
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByRole('checkbox')).toBeNull();
   expect(screen.getByRole('button', { name: '허용' })).toBeDefined();
-  fireEvent.click(screen.getByRole('button', { name: '거부' }));
+  expect(screen.getByText('더 편리한 SEBU를 위해 검색·클릭 통계를 활용해도 될까요?')).toBeDefined();
+  fireEvent.click(screen.getByRole('button', { name: '허용 안 함' }));
   expect(setConsent).toHaveBeenCalledWith(false);
   expect(screen.queryByRole('region', { name: '선택적 사용 통계' })).toBeNull();
 });

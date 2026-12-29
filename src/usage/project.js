@@ -1,7 +1,9 @@
 // Public, write-only token: this value is intentionally shipped in the browser.
 // An environment override selects another project; an empty override disables capture.
+import { DEFAULT_PROJECT_TOKEN } from './token';
+
 export function projectToken() {
-  return import.meta.env.VITE_POSTHOG_KEY ?? 'phc_zUzhxUrpcxUHEwkrckSjYqZzQUbfKyQDxKm96Nuppssn';
+  return import.meta.env.VITE_POSTHOG_KEY ?? DEFAULT_PROJECT_TOKEN;
 }
 
 export function rewriteIngestionPath(url) {

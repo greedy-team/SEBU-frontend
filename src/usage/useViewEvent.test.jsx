@@ -9,16 +9,17 @@ vi.mock('./client', () => ({ getConsent: () => state.consent, subscribeConsent: 
 
 beforeEach(() => { state.track.mockReset().mockResolvedValue(true); state.consent = 'accepted'; state.location = { pathname: '/search', key: 'first' }; });
 
-it('records one pageview under StrictMode and ignores same-path search state changes', async () => {
-  const { rerender } = renderHook(() => useViewEvent('sebu_page_viewed', { page_name: 'search' }), { wrapper: StrictMode });
+it('does not replay a pre-consent interaction when the user later opts in', async () => {
+  state.consent = 'declined';
+  const { rerender } = renderHook(() => useViewEvent('sebu_lab_detail_viewed', { laboratory_id: 42 }), { wrapper: StrictMode });
   await act(async () => {});
-  expect(state.track).toHaveBeenCalledTimes(1);
+  expect(state.track).not.toHaveBeenCalled();
+  state.consent = 'accepted';
+  act(() => state.listener());
+  expect(state.track).not.toHaveBeenCalled();
   state.location = { pathname: '/search', key: 'second' };
   rerender();
   expect(state.track).toHaveBeenCalledTimes(1);
-  state.location = { pathname: '/colleges', key: 'third' };
-  rerender();
-  expect(state.track).toHaveBeenCalledTimes(2);
 });
 
 it('records results once when ready, rather than recounting filter changes or refetches', async () => {

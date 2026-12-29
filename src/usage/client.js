@@ -69,8 +69,6 @@ export async function track(event, properties) {
     const sdk = await getClient();
     if (!sdk || version !== generation || !permitted()) return false;
     sdk.capture(event, safe);
-    // Standard pageviews also populate PostHog's built-in product/web overview.
-    if (event === 'sebu_page_viewed') sdk.capture('$pageview', safe);
     return true;
   } catch { return false; } // Analytics failures must not break product actions.
 }

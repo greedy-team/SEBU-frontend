@@ -69,7 +69,7 @@ describe('analytics consent and environment', () => {
   it('never permits recording even when an old recording consent is present', async () => {
     localStorage.setItem('sebu.replay-consent.v1', 'accepted');
     analytics.setConsent(true);
-    await analytics.track('sebu_page_viewed', { page_name: 'search' });
+    await analytics.track('sebu_search_submitted', { result_count: 25 });
     expect(localStorage.getItem('sebu.replay-consent.v1')).toBeNull();
     expect(sdk.startSessionRecording).not.toHaveBeenCalled();
     const beforeSend = init.mock.calls[0][1].before_send;
@@ -79,14 +79,10 @@ describe('analytics consent and environment', () => {
     expect(beforeSend(snapshot)).toBeNull();
     expect(analytics.syncReplay).toBeUndefined();
   });
-  it('sends normalized standard pageviews for the built-in overview', async () => {
+  it('does not use the SDK for pageviews or the separate total counter even after consent', async () => {
     analytics.setConsent(true);
-    await analytics.track('sebu_page_viewed', { page_name: 'review_detail', email: 'private' });
-    const standard = sdk.capture.mock.calls.find(([event]) => event === '$pageview');
-    expect(standard).toBeDefined();
-    const sanitized = init.mock.calls[0][1].before_send({ event: standard[0], properties: { ...standard[1], '$current_url': 'https://www.sebu.kr/community/labs/42?token=secret' } });
-    expect(sanitized.properties.$current_url).toBe('https://www.sebu.kr/community/labs/:id');
-    expect(sanitized.properties.$device_type).toBe('Desktop');
-    expect(sanitized.properties.email).toBeUndefined();
+    for (const event of ['sebu_page_viewed', '$pageview', 'sebu_pageview_total']) expect(await analytics.track(event, { page_name: 'search' })).toBe(false);
+    expect(init).not.toHaveBeenCalled();
+    expect(sdk.capture).not.toHaveBeenCalled();
   });
 });
