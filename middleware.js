@@ -3,7 +3,8 @@ export const config = { matcher: '/sebu-pulse/:path*', runtime: 'nodejs' };
 
 export default async function middleware(request) {
   const incoming = new URL(request.url);
-  const path = incoming.pathname.slice('/sebu-pulse'.length);
+  const incomingPath = incoming.pathname.slice('/sebu-pulse'.length);
+  const path = ({ '/submit/': '/i/v0/e/', '/submit-legacy/': '/e/', '/frames/': '/s/' })[incomingPath] || incomingPath;
   const assets = path.startsWith('/static/') || path.startsWith('/array/');
   const ingestion = /^\/(?:e|s|i\/v\d+\/(?:e|s)|flags)\/?$/.test(path);
   if ((!assets && !ingestion) || !['GET', 'POST', 'OPTIONS'].includes(request.method)) {
