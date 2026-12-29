@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { track } from "../usage/client";
 import { useNavigate } from "react-router-dom";
 import { addLabBookmark, removeLabBookmark } from "../api/bookmarkApi";
 import { useAuthStore } from "../store/authStore";
@@ -42,12 +43,14 @@ export function useLabBookmark(lab, { onUnbookmark } = {}) {
 
     // 실패 시 이전 캐시로 롤백
     onError: (_, __, context) => {
+      void track('sebu_action_failed', { action: 'bookmark', error_code: 'request_failed' });
       if (context?.previous) {
         queryClient.setQueryData(LABORATORIES_KEY, context.previous);
       }
     },
 
     onSuccess: (_, isBookmarked) => {
+      void track(isBookmarked ? 'sebu_bookmark_removed' : 'sebu_bookmark_added', { laboratory_id: lab.id });
       // isBookmarked = 클릭 전 상태 → true면 이번 요청은 "해제"
       if (isBookmarked) {
         onUnbookmark?.(lab.id);
@@ -59,6 +62,7 @@ export function useLabBookmark(lab, { onUnbookmark } = {}) {
   const toggleBookmark = (e) => {
     e?.stopPropagation();
     if (!user) {
+      void track('sebu_login_prompted', { trigger: 'bookmark' });
       navigate("/login", { state: { from: window.location.pathname } });
       return;
     }

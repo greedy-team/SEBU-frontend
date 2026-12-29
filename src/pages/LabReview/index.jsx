@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { useViewEvent } from "../../usage/useViewEvent";
 import Header from "../../components/layout/Header";
 import ReviewCard from "../../features/community/components/ReviewCard";
 import ReviewTagSummary from "../../features/community/components/ReviewTagSummary";
@@ -17,6 +18,7 @@ function LabReviewPage() {
     errorCode,
     loadMore,
   } = useLabReviews(laboratoryId, { useSnapshot: true });
+  useViewEvent('sebu_reviews_viewed', { laboratory_id: laboratoryId, review_count: totalElements }, !isLoading && !errorCode && Boolean(laboratory));
 
   return (
     <div className="min-h-screen bg-gray-50">

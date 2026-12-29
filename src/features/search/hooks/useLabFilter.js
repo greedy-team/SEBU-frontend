@@ -2,6 +2,8 @@ import { useEffect, useState, useMemo } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { applyFilters, applySorting } from "../utils/labFilterUtils";
 import { useLaboratoriesQuery } from "../../../api/queries/laboratories";
+import { useViewEvent } from "../../../usage/useViewEvent";
+import { track } from "../../../usage/client";
 const MULTI_SELECT_KEYS = ["colleges", "categoryIds", "fieldIds"];
 
 export function useLabFilter() {
@@ -74,7 +76,7 @@ export function useLabFilter() {
   }, [rawLabs, filters.categoryIds]);
 
   const handleFilterChange = (key, value) => {
-    setFilters((prev) => {
+    const nextFilters = ((prev) => {
       if (!MULTI_SELECT_KEYS.includes(key)) {
         return { ...prev, [key]: value };
       }
@@ -94,18 +96,27 @@ export function useLabFilter() {
         return { ...prev, categoryIds: next, fieldIds: [] };
       }
       return { ...prev, [key]: next };
-    });
+    })(filters);
+    setFilters(nextFilters);
+    if (!isLoading && !error) {
+      void track('sebu_filter_applied', { filter_type: key, result_count: applyFilters(rawLabs, nextFilters, searchTerm).length });
+    }
   };
 
   const handleSearch = () => {
     const keyword = searchInput.trim();
-    navigate(location.pathname, { state: { keyword } });
+    navigate(location.pathname, { state: { keyword, searchSubmitted: true } });
   };
 
   const finalFilteredLabs = useMemo(() => {
     const filtered = applyFilters(rawLabs, filters, searchTerm);
     return applySorting(filtered, sortType);
   }, [rawLabs, filters, searchTerm, sortType]);
+  useViewEvent('sebu_search_submitted', {
+    has_keyword: Boolean(searchTerm.trim()),
+    result_count: finalFilteredLabs.length,
+    filter_count: Object.values(filters).reduce((sum, value) => sum + (Array.isArray(value) ? value.length : value ? 1 : 0), 0),
+  }, Boolean(location.state?.searchSubmitted) && !isLoading && !error);
 
   return {
     rawLabs,

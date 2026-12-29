@@ -46,6 +46,9 @@ function PrivacyPage() {
           <a href="#privacy-policy" className={jumpLinkClass}>
             개인정보 처리방침 전문
           </a>
+          <a href="#usage-statistics" className={jumpLinkClass}>
+            선택적 사용 통계 안내
+          </a>
         </nav>
 
         <section id="login-consent" className={`mt-6 ${sectionClass}`}>
@@ -54,6 +57,13 @@ function PrivacyPage() {
 
         <section id="privacy-policy" className={`mt-6 ${sectionClass}`}>
           <MarkdownDocument>{privacyPolicy}</MarkdownDocument>
+        </section>
+        <section id="usage-statistics" className={`mt-6 ${sectionClass}`}>
+          <h2 className="text-lg font-bold">선택적 사용 통계 안내</h2>
+          <p className="mt-3 text-sm leading-7">통계 수집에 동의한 경우에만 PostHog를 이용해 익명 브라우저 식별자, 화면 조회, 검색 결과 수, 공개 연구실 번호, 북마크·후기 이용, 로그인 여부, 기기 유형과 국가 통계를 처리합니다. 데이터는 미국의 PostHog Cloud로 전송됩니다. IP 주소는 국가 통계 처리에 사용된 뒤 프로젝트 설정에 따라 이벤트에서 제외합니다.</p>
+          <p className="mt-3 text-sm leading-7">학번·이메일·비밀번호·검색어 원문·후기 내용·인증 쿠키는 통계 이벤트에 보내지 않습니다. 통계용 익명 식별자와 동의 선택은 브라우저 저장소에 보관합니다. 회원 ID와 연결하지 않으며 브라우저나 저장소를 바꾸면 같은 이용자를 별도로 셀 수 있습니다.</p>
+          <p className="mt-3 text-sm leading-7">화면 재현은 추가 선택에 동의한 경우에만 공개 화면에서 시작합니다. 입력값·텍스트·이미지를 가리고 로그인·마이페이지·후기 작성 화면은 기록하지 않습니다. 요청 본문·헤더와 콘솔 메시지는 수집하지 않습니다.</p>
+          <p className="mt-3 text-sm leading-7">거부해도 서비스 기능은 동일하게 이용할 수 있습니다. 화면의 “사용 통계 설정”에서 선택을 바꾸거나 철회할 수 있고, 철회 이후 새 수집은 중단됩니다. 이미 수신된 데이터의 처리·삭제 문의는 sebusupport@gmail.com으로 접수합니다.</p>
         </section>
       </main>
     </div>
