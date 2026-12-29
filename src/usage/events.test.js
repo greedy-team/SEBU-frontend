@@ -20,4 +20,11 @@ describe('analytics privacy boundary', () => {
     expect(pageName('/', true)).toBe('search');
     expect(pageName('/', false)).toBe('home');
   });
+  it('preserves the required public ingestion token while removing user credentials', () => {
+    const properties = { token: 'phc_public_project', distinct_id: 'anonymous', access_token: 'private', authorization: 'private', cookie: 'private', email: 'private' };
+    const normal = sanitizeEvent({ event: 'sebu_login_succeeded', properties });
+    expect(normal.properties).toEqual({ token: 'phc_public_project', distinct_id: 'anonymous', $process_person_profile: false });
+    const replay = sanitizeEvent({ event: '$snapshot', properties: { ...properties, $snapshot_data: [] } }, true);
+    expect(replay.properties).toEqual({ token: 'phc_public_project', distinct_id: 'anonymous', $snapshot_data: [] });
+  });
 });

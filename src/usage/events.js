@@ -41,13 +41,15 @@ export function pageName(pathname, mobile = false) {
 export function sanitizeEvent(event, allowReplay = false) {
   if (event.event === '$snapshot') {
     if (!allowReplay) return null;
-    const keys = ['distinct_id', '$snapshot_data', '$snapshot_bytes', '$snapshot_host', '$session_id', '$window_id', '$lib', '$lib_version'];
+    const keys = ['token', 'distinct_id', '$snapshot_data', '$snapshot_bytes', '$snapshot_host', '$session_id', '$window_id', '$lib', '$lib_version'];
     return { ...event, properties: Object.fromEntries(keys.filter(key => event.properties?.[key] !== undefined).map(key => [key, event.properties[key]])) };
   }
   const approved = safeProperties(event.event, event.properties);
   if (!approved) return null;
   const internal = {};
-  for (const key of ['distinct_id', '$device_id', '$session_id', '$window_id', '$lib', '$lib_version']) {
+  // `token` is the public PostHog project key, not the user's auth token.
+  // The SDK drops every event if a before_send hook removes it.
+  for (const key of ['token', 'distinct_id', '$device_id', '$session_id', '$window_id', '$lib', '$lib_version']) {
     if (event.properties?.[key] !== undefined) internal[key] = event.properties[key];
   }
   const properties = { ...approved, ...internal, $process_person_profile: false };
