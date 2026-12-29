@@ -41,7 +41,7 @@ async function getClient() {
     loading = import('posthog-js').then(({ default: posthog }) => {
       if (version !== generation || !permitted()) return null;
       client = posthog.init(projectToken(), {
-        api_host: 'https://us.i.posthog.com',
+        api_host: '/sebu-pulse',
         ui_host: 'https://us.posthog.com',
         persistence: 'localStorage',
         person_profiles: 'never',
