@@ -1,7 +1,7 @@
 import { safeProperties, sanitizeEvent } from './events';
 import { useAuthStore } from '../store/authStore';
 import { deviceType, maskReplayAttribute, maskReplayRequest, replayRouteAllowed } from './replay';
-import { projectToken } from './project';
+import { projectToken, rewriteIngestionPath } from './project';
 
 const CONSENT_KEY = 'sebu.analytics-consent.v1';
 const REPLAY_KEY = 'sebu.replay-consent.v1';
@@ -42,6 +42,7 @@ async function getClient() {
       if (version !== generation || !permitted()) return null;
       client = posthog.init(projectToken(), {
         api_host: '/sebu-pulse',
+        rewriteRequestPath: rewriteIngestionPath,
         ui_host: 'https://us.posthog.com',
         persistence: 'localStorage',
         person_profiles: 'never',
