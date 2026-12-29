@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { replayRouteAllowed } from "./usage/replay";
 import HomePage from "./pages/Home";
 import SearchPage from "./pages/Search";
 import CollegeView from "./pages/CollegeView";
@@ -19,6 +20,7 @@ import NotFoundPage from "./pages/NotFound";
 import ScrollToTop from "./components/common/ScrollToTop";
 import ScrollToTopButton from "./components/common/ScrollToTopButton";
 import FetchingIndicator from "./components/common/FetchingIndicator";
+import Analytics from "./usage/Analytics";
 
 // 개인정보 처리방침·이용약관은 마크다운 렌더러를 쓰는 무거운 페이지라서, 열 때만 불러온다.
 const PrivacyPage = lazy(() => import("./pages/Privacy"));
@@ -26,14 +28,16 @@ const TermsPage = lazy(() => import("./pages/Terms"));
 
 function App() {
   useAuthRestore();
+  const { pathname } = useLocation();
 
   return (
     <>
+      <Analytics />
       <ScrollToTop />
       <RateLimitToast />
       <FetchingIndicator />
       <ScrollToTopButton />
-      <Routes>
+      <div className={replayRouteAllowed(pathname) ? 'contents' : 'ph-no-capture'}><Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/colleges" element={<CollegeView />} />
@@ -73,7 +77,7 @@ function App() {
           element={<LabReviewWritePage />}
         />
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      </Routes></div>
       <Footer />
     </>
   );

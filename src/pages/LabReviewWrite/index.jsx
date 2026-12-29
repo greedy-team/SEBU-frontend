@@ -1,5 +1,7 @@
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
+import { useViewEvent } from "../../usage/useViewEvent";
+import { track } from "../../usage/client";
 import LabReviewForm from "../../features/community/components/LabReviewForm";
 import { useLabReviews } from "../../features/community/hooks/useLabReviews";
 import { createLabReview } from "../../features/community/api/communityApi";
@@ -26,21 +28,26 @@ function LabReviewWritePage() {
     useLabReviews(laboratoryId);
 
   const listPath = `/community/labs/${laboratoryId}`;
+  useViewEvent('sebu_login_prompted', { trigger: 'review' }, !user);
+  useViewEvent('sebu_review_write_started', { laboratory_id: laboratoryId }, Boolean(user) && !isLoading && !errorCode && !reviewedByMe && Boolean(laboratory));
 
   const handleCreate = async (body) => {
     try {
       const { ok, result } = await createLabReview(laboratoryId, body);
 
       if (!ok || !result.success) {
+        void track('sebu_action_failed', { action: 'review', error_code: 'request_failed' });
         return {
           ok: false,
           message: toLabReviewErrorMessage(result.error?.code),
         };
       }
 
+      void track('sebu_review_submitted', { laboratory_id: laboratoryId });
       navigate(listPath);
       return { ok: true };
     } catch {
+      void track('sebu_action_failed', { action: 'review', error_code: 'network_error' });
       return {
         ok: false,
         message: toLabReviewErrorMessage("NETWORK_ERROR"),

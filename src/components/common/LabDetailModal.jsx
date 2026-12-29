@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import BookmarkIcon from "./BookmarkIcon";
+import { useViewEvent } from "../../usage/useViewEvent";
 
 // 공용 봉투 아이콘. 색은 버튼 글자색(currentColor)을 따라가서 Gmail은 파랑, 네이버는 초록으로 보입니다.
 function MailIcon() {
@@ -30,6 +31,7 @@ function LabDetailModal({
   onClose,
 }) {
   const [copied, setCopied] = useState(false);
+  useViewEvent('sebu_lab_detail_viewed', { laboratory_id: lab.id });
 
   const handleCopyEmail = (email) => {
     navigator.clipboard.writeText(email).then(() => {

@@ -29,7 +29,7 @@ function HeroSection() {
     e.preventDefault();
     const keyword = searchInput.trim();
     // 검색어는 주소에 붙이지 않고 화면 이동 정보로 넘긴다
-    navigate("/search", { state: { keyword } });
+    navigate("/search", { state: { keyword, searchSubmitted: true } });
   };
 
   return (
